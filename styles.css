@@ -1217,15 +1217,22 @@ html[data-design="big-type"] .site-header {
 }
 html[data-design="big-type"] .site-header::after { display: none; }
 html[data-design="big-type"] .header-inner h1 {
-  font-size: clamp(2.6rem, 10vw, 5.4rem);
+  font-size: clamp(2.4rem, 7.2vw, 4.4rem);
   font-weight: 900;
   line-height: 1.04;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 /* プルダウンは他テーマと同じくヘッダー右上の元の位置に置く：
    巨大タイトルに押し出されて下の行へ落ちないよう、タイトル側を縮ませて
-   コントロールは1行目の右上に固定する（スマホ幅では他テーマ同様に下段へ） */
-html[data-design="big-type"] .header-inner { flex-wrap: nowrap; }
+   コントロールは1行目の右上に固定する（スマホ幅では他テーマ同様に下段へ）。
+   あわせてヘッダーを広げてタイトルを左へ寄せ、1行に収める */
+html[data-design="big-type"] .header-inner {
+  flex-wrap: nowrap;
+  max-width: 1280px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
 html[data-design="big-type"] .header-titles { flex: 1 1 auto; min-width: 0; }
 html[data-design="big-type"] .header-controls { flex: none; }
 @media (max-width: 600px) {
