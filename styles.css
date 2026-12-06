@@ -1222,6 +1222,15 @@ html[data-design="big-type"] .header-inner h1 {
   line-height: 1.04;
   letter-spacing: -0.01em;
 }
+/* プルダウンは他テーマと同じくヘッダー右上の元の位置に置く：
+   巨大タイトルに押し出されて下の行へ落ちないよう、タイトル側を縮ませて
+   コントロールは1行目の右上に固定する（スマホ幅では他テーマ同様に下段へ） */
+html[data-design="big-type"] .header-inner { flex-wrap: nowrap; }
+html[data-design="big-type"] .header-titles { flex: 1 1 auto; min-width: 0; }
+html[data-design="big-type"] .header-controls { flex: none; }
+@media (max-width: 600px) {
+  html[data-design="big-type"] .header-inner { flex-wrap: wrap; }
+}
 html[data-design="big-type"] .header-sub { font-size: 1.12rem; font-weight: 700; }
 html[data-design="big-type"] .summary { gap: 22px; }
 html[data-design="big-type"] .summary-item {
