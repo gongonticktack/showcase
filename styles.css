@@ -1237,6 +1237,9 @@ html[data-design="big-type"] .header-titles { flex: 1 1 auto; min-width: 0; }
 html[data-design="big-type"] .header-controls { flex: none; }
 @media (max-width: 600px) {
   html[data-design="big-type"] .header-inner { flex-wrap: wrap; }
+  /* スマホでは他テーマ同様、プルダウンをタイトル下に全幅で積む
+     （flex: none のままだと横に並んで画面からはみ出す） */
+  html[data-design="big-type"] .header-controls { flex: 1 1 100%; }
 }
 html[data-design="big-type"] .header-sub { font-size: 1.12rem; font-weight: 700; }
 html[data-design="big-type"] .summary { gap: 22px; }
