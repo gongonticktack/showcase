@@ -33,9 +33,14 @@
      立体感は多層シャドウと上端ハイライト＋下端の内側シェードで出す。 */
   --glass: color-mix(in srgb, var(--surface) 47%, transparent);
   --glass-strong: color-mix(in srgb, var(--surface) 70%, transparent);
-  /* カード専用：説明欄の透明感を出すため、本体はさらに薄くする */
-  --glass-card: color-mix(in srgb, var(--surface) 28%, transparent);
-  --glass-card-body: color-mix(in srgb, var(--surface) 9%, transparent);
+  /* カード専用：説明欄の透明感を出すため、本体はさらに薄くする。
+     サムネイル画像が上部を覆うので、カード面のスペキュラは弱めでよい */
+  --glass-card: color-mix(in srgb, var(--surface) 15%, transparent);
+  --glass-card-body: color-mix(in srgb, var(--surface) 6%, transparent);
+  --glass-specular-card: radial-gradient(140% 105% at 16% -6%,
+    color-mix(in srgb, var(--surface) 30%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 12%, transparent) 38%,
+    transparent 70%);
   --glass-header: color-mix(in srgb, var(--main) 66%, transparent);
   --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
   /* 透明度を上げたガラスの上でも小さな文字が読めるよう、muted を本文色へ寄せた補助色 */
@@ -140,9 +145,9 @@ body {
     radial-gradient(120% 90% at 50% 42%, transparent 55%,
       color-mix(in srgb, var(--text) 10%, transparent) 100%),
     linear-gradient(180deg,
-      color-mix(in srgb, var(--bg) 26%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 48%, transparent) 55%,
-      color-mix(in srgb, var(--bg) 62%, transparent) 100%);
+      color-mix(in srgb, var(--bg) 18%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 40%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 54%, transparent) 100%);
 }
 /* サーバーラックの LED ドット（色はパレットから） */
 .bg-scene .led-a { fill: var(--accent); }
@@ -430,7 +435,7 @@ main {
 }
 .card {
   position: relative;
-  background: var(--glass-specular), var(--glass-sheen), var(--glass-card);
+  background: var(--glass-specular-card), var(--glass-card);
   -webkit-backdrop-filter: blur(30px) saturate(185%);
   backdrop-filter: blur(30px) saturate(185%);
   border: 1px solid var(--glass-border);
