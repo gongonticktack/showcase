@@ -5,12 +5,14 @@
    背景はパレットから導出し、最も明るい色を背景に固定しない。
    :root の初期値は Ocean Breeze パレットの導出値。
 
-   デザインはグラスモーフィズム：背景にパレット色のグローを敷き、
-   ヘッダー・カード・モーダル等を半透明サーフェス＋ backdrop-filter の
-   ガラス質感で統一する。強い blur（22〜28px）＋乳白寄りサーフェスで
-   すりガラス感を出し、多層シャドウ・上端ハイライト・斜めシーンで
-   立体感を持たせる。ガラス色はすべて既存の CSS 変数から color-mix で
-   導出し、白・黒の直書きで固定しない（明／暗どちらのパレットでも破綻させない）。 */
+   デザインはリキッドグラス：背景にはパレット色で描いたデータセンターの
+   通路シーン（インラインSVG）を敷き、その上に薄いベールを重ねる。
+   ヘッダー・カード・モーダル等は厚みのあるガラスで統一し、強い blur
+   （22〜28px）＋乳白寄りサーフェスで透け感を出し、縁にはパレット色の
+   微グラデーションのリムライト（屈折感）、表面には左上からの大きな
+   スペキュラハイライト、多層シャドウで奥行きを持たせる。ガラス色は
+   すべて既存の CSS 変数から color-mix で導出し、白・黒の直書きで
+   固定しない（明／暗どちらのパレットでも破綻させない）。 */
 :root {
   --main: #023e8a;
   --sub: #48cae4;
@@ -33,22 +35,35 @@
   --glass-strong: color-mix(in srgb, var(--surface) 85%, transparent);
   --glass-header: color-mix(in srgb, var(--main) 74%, transparent);
   --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
-  /* ガラスの厚み：上端の光の縁＋下端の内側シェード */
+  /* ガラスの厚み：上端の強い光の縁＋下端の内側シェード */
   --glass-highlight:
-    inset 0 1px 0 color-mix(in srgb, var(--surface) 85%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--text) 9%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--surface) 95%, transparent),
+    inset 1px 0 0 color-mix(in srgb, var(--surface) 35%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--text) 12%, transparent);
   /* 斜めの光沢（シーン）：左上から差す淡い光 */
   --glass-sheen: linear-gradient(135deg,
     color-mix(in srgb, var(--surface) 30%, transparent) 0%,
     color-mix(in srgb, var(--surface) 10%, transparent) 34%,
     transparent 58%);
+  /* スペキュラハイライト：左上に大きく柔らかく光るガラスの反射 */
+  --glass-specular: radial-gradient(130% 95% at 16% -6%,
+    color-mix(in srgb, var(--surface) 42%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 14%, transparent) 38%,
+    transparent 62%);
+  /* 縁のリムライト：パレット色の微グラデーションで屈折感をほんのり出す */
+  --glass-rim: linear-gradient(155deg,
+    color-mix(in srgb, var(--surface) 92%, transparent) 0%,
+    color-mix(in srgb, var(--sub) 52%, transparent) 30%,
+    color-mix(in srgb, var(--light) 42%, transparent) 54%,
+    color-mix(in srgb, var(--accent) 58%, transparent) 80%,
+    color-mix(in srgb, var(--surface) 72%, transparent) 100%);
   /* 多層シャドウ：近い濃い影＋遠い柔らかい影で浮き上がらせる */
   --shadow-soft:
-    0 2px 6px color-mix(in srgb, var(--text) 9%, transparent),
-    0 14px 34px color-mix(in srgb, var(--text) 15%, transparent);
+    0 2px 6px color-mix(in srgb, var(--text) 10%, transparent),
+    0 16px 38px color-mix(in srgb, var(--text) 18%, transparent);
   --shadow-lift:
-    0 4px 12px color-mix(in srgb, var(--text) 12%, transparent),
-    0 30px 60px color-mix(in srgb, var(--text) 24%, transparent);
+    0 4px 12px color-mix(in srgb, var(--text) 13%, transparent),
+    0 34px 68px color-mix(in srgb, var(--text) 28%, transparent);
   --shadow-hover:
     0 6px 14px color-mix(in srgb, var(--text) 12%, transparent),
     0 30px 56px color-mix(in srgb, var(--text) 20%, transparent),
@@ -76,7 +91,41 @@ body {
   min-height: 100vh;
 }
 
-/* 背景のグロー：パレット色を低アルファでぼんやり敷き、ガラスの下に色を透かす */
+/* 背景シーン：パレット色で描いたデータセンターの通路（インラインSVG）。
+   シーンの上に --bg の薄いベールを敷き、ガラス越しの視認性と
+   文字コントラストを確保する。 */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bg-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bg-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg) 26%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 48%, transparent) 55%,
+    color-mix(in srgb, var(--bg) 62%, transparent) 100%);
+}
+/* サーバーラックの LED ドット（色はパレットから） */
+.bg-scene .led-a { fill: var(--accent); }
+.bg-scene .led-b { fill: var(--sub); }
+.bg-scene .led-c { fill: var(--light); }
+.bg-scene .led-blink { animation: led-blink 2.8s ease-in-out infinite; }
+@keyframes led-blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* 背景のグロー：パレット色を低アルファでぼんやり敷き、シーンに色の空気感を足す */
 body::before {
   content: "";
   position: fixed;
@@ -84,10 +133,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(58% 48% at 10% 6%, color-mix(in srgb, var(--sub) 50%, transparent), transparent 70%),
-    radial-gradient(52% 44% at 90% 14%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%),
-    radial-gradient(68% 58% at 82% 90%, color-mix(in srgb, var(--light) 40%, transparent), transparent 72%),
-    radial-gradient(50% 42% at 16% 94%, color-mix(in srgb, var(--main) 36%, transparent), transparent 70%);
+    radial-gradient(58% 48% at 10% 6%, color-mix(in srgb, var(--sub) 34%, transparent), transparent 70%),
+    radial-gradient(52% 44% at 90% 14%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(68% 58% at 82% 90%, color-mix(in srgb, var(--light) 26%, transparent), transparent 72%),
+    radial-gradient(50% 42% at 16% 94%, color-mix(in srgb, var(--main) 24%, transparent), transparent 70%);
 }
 
 /* ヘッダー：sticky のガラスバー（メイン色ベタ塗りは廃止） */
@@ -95,7 +144,12 @@ body::before {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--glass-header);
+  /* 上面のスペキュラを重ねた厚いガラス */
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--on-main) 16%, transparent) 0%,
+      transparent 58%),
+    var(--glass-header);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   color: var(--on-main);
@@ -217,7 +271,7 @@ body::before {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: var(--glass-sheen), var(--glass-strong);
+  background: var(--glass-specular), var(--glass-sheen), var(--glass-strong);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
   backdrop-filter: blur(26px) saturate(180%);
   color: var(--text);
@@ -269,7 +323,8 @@ main {
   margin-bottom: 16px;
 }
 .summary-item {
-  background: var(--glass-sheen), var(--glass);
+  position: relative;
+  background: var(--glass-specular), var(--glass-sheen), var(--glass);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
   border: 1px solid var(--glass-border);
@@ -304,7 +359,7 @@ main {
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   font-size: 1rem;
-  background: var(--glass);
+  background: var(--glass-specular), var(--glass);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   backdrop-filter: blur(20px) saturate(170%);
   box-shadow: var(--glass-highlight), 0 6px 18px color-mix(in srgb, var(--text) 8%, transparent);
@@ -315,7 +370,7 @@ main {
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   font-size: 1rem;
-  background: var(--glass);
+  background: var(--glass-specular), var(--glass);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   backdrop-filter: blur(20px) saturate(170%);
   box-shadow: var(--glass-highlight), 0 6px 18px color-mix(in srgb, var(--text) 8%, transparent);
@@ -341,7 +396,8 @@ main {
   gap: 16px;
 }
 .card {
-  background: var(--glass-sheen), var(--glass);
+  position: relative;
+  background: var(--glass-specular), var(--glass-sheen), var(--glass);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
   backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--glass-border);
@@ -360,6 +416,28 @@ main {
   box-shadow: var(--glass-highlight), var(--shadow-hover);
   outline: none;
 }
+
+/* リキッドグラスの縁：パレット色の微グラデーションのリムライトを
+   1px の輪として重ね、ガラスの縁の屈折感を出す（マスクで縁だけ残す） */
+.card::before,
+.summary-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.card::before { transition: opacity 0.22s ease; }
+.card:hover::before,
+.card:focus-visible::before { opacity: 1; }
 .card-thumb {
   display: block;
   width: 100%;
@@ -453,7 +531,7 @@ main {
 .modal-overlay[hidden] { display: none; }
 .modal {
   position: relative;
-  background: var(--glass-sheen), var(--glass-strong);
+  background: var(--glass-specular), var(--glass-sheen), var(--glass-strong);
   -webkit-backdrop-filter: blur(28px) saturate(185%);
   backdrop-filter: blur(28px) saturate(185%);
   color: var(--text);
@@ -566,4 +644,5 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
   .card:hover, .card:focus-visible { transform: none; }
+  .bg-scene .led-blink { animation: none; }
 }
