@@ -661,6 +661,14 @@ main {
   font-size: 0.95rem;
 }
 .modal-usage { white-space: pre-wrap; }
+.modal-demo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--surface-muted) 55%, transparent);
+}
 .modal-actions {
   display: flex;
   gap: 10px;

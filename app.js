@@ -612,6 +612,22 @@ function buildCard(repo) {
 }
 
 // ---- 詳細モーダル ----
+// 「使っている様子」の画面録画GIF（Supabase Storage: showcase-demos バケット）
+// GIFがあるリポジトリだけモーダルの「使い方」の下に表示する
+const DEMO_GIF_BASE =
+  "https://ngsfugndmboqquyksnwr.supabase.co/storage/v1/object/public/showcase-demos/";
+const DEMO_GIFS = {
+  jobdex: "jobdex.gif",
+  earnings_atelier: "earnings_atelier.gif",
+  exam_dojo: "exam_dojo.gif",
+  tool_trove: "tool_trove.gif",
+  whats_for_dinner: "whats_for_dinner.gif",
+  ear_snacks: "ear_snacks.gif",
+  stock_seeds: "stock_seeds.gif",
+  ai_tinkerlab: "ai_tinkerlab.gif",
+  it_postman: "it_postman.gif",
+};
+
 const overlay = () => document.getElementById("modal-overlay");
 let lastFocus = null;
 
@@ -634,6 +650,17 @@ function openModal(repo) {
     [repo.name, repo.language].filter(Boolean).join(" ・ ");
   document.getElementById("modal-description").textContent = repo.description || "";
   document.getElementById("modal-usage").textContent = repo.usage || "";
+  const demo = document.getElementById("modal-demo");
+  const demoImg = document.getElementById("modal-demo-img");
+  const demoFile = DEMO_GIFS[repo.name];
+  if (demoFile) {
+    demoImg.src = DEMO_GIF_BASE + demoFile;
+    demoImg.alt = repo.title + " を使っている様子の画面録画";
+    demo.hidden = false;
+  } else {
+    demo.hidden = true;
+    demoImg.removeAttribute("src");
+  }
   const openLink = document.getElementById("modal-open");
   openLink.href = targetUrl(repo) || "#";
   openLink.textContent =
@@ -652,6 +679,8 @@ function openModal(repo) {
 
 function closeModal() {
   overlay().hidden = true;
+  const demoImg = document.getElementById("modal-demo-img");
+  if (demoImg) demoImg.removeAttribute("src");
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
