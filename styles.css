@@ -352,7 +352,8 @@ body::before {
 .palette-item-name { white-space: nowrap; }
 .palette-check {
   margin-left: auto;
-  color: var(--sub);
+  /* 面に対して読めるよう、サブ色を本文色へ寄せた派生色にする */
+  color: color-mix(in srgb, var(--sub) 55%, var(--text));
   font-weight: 700;
   visibility: hidden;
 }
@@ -824,7 +825,10 @@ html[data-design="collage"] .controls select {
   box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 45%, transparent);
 }
 html[data-design="collage"] .card {
-  background: var(--surface);
+  /* 紙の質感：微細なドット粒を敷いて印刷物っぽい面にする */
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 3.5%, transparent) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+  background-color: var(--surface);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
@@ -849,6 +853,15 @@ html[data-design="collage"] .card::after {
 }
 /* アンチグリッド：傾けと縦オフセットで整列を崩す（rotate / margin は
    出現アニメーションの translate と独立に効く） */
+/* マスキングテープの色もカードごとに変えてスクラップ感を出す */
+html[data-design="collage"] .card:nth-child(3n+2)::after {
+  background: color-mix(in srgb, var(--accent) 52%, transparent);
+  rotate: 2.5deg;
+}
+html[data-design="collage"] .card:nth-child(3n)::after {
+  background: color-mix(in srgb, var(--sub) 42%, transparent);
+  rotate: -7deg;
+}
 html[data-design="collage"] .card:nth-child(3n+1) { rotate: -1.1deg; }
 html[data-design="collage"] .card:nth-child(3n+2) { rotate: 0.9deg; }
 html[data-design="collage"] .card:nth-child(3n) { rotate: -0.4deg; }
@@ -899,15 +912,35 @@ html[data-design="collage"] .modal-repo {
 
 /* ============ テーマ3: クレイ（Claymorphism） ============ */
 html[data-design="clay"] {
-  --clay-face: color-mix(in srgb, var(--surface) 84%, var(--light));
+  --clay-face: color-mix(in srgb, var(--surface) 80%, var(--light));
+  /* 粘土の表面：左上からの柔らかい光沢と下側の陰りで、マットな丸みを出す */
+  --clay-sheen: linear-gradient(150deg,
+    color-mix(in srgb, var(--surface) 55%, transparent) 0%,
+    transparent 42%,
+    color-mix(in srgb, var(--text) 4%, transparent) 82%,
+    color-mix(in srgb, var(--text) 8%, transparent) 100%);
+  /* 微細なドット粒：平らな色面に見せないマットな質感 */
+  --clay-grain: radial-gradient(color-mix(in srgb, var(--text) 3.2%, transparent) 1px, transparent 1.4px);
+  /* ぷっくりした二重シャドウ：外側の柔らかい落影＋内側のハイライトと陰り＋縁の輪郭 */
   --clay-shadow:
-    0 18px 32px color-mix(in srgb, var(--text) 15%, transparent),
-    inset 0 -10px 18px color-mix(in srgb, var(--text) 7%, transparent),
-    inset 0 10px 18px color-mix(in srgb, var(--surface) 85%, transparent);
+    0 26px 46px color-mix(in srgb, var(--text) 17%, transparent),
+    0 8px 16px color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 -14px 24px color-mix(in srgb, var(--text) 9%, transparent),
+    inset 0 14px 22px color-mix(in srgb, var(--surface) 92%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
   --clay-shadow-sm:
-    0 10px 20px color-mix(in srgb, var(--text) 12%, transparent),
-    inset 0 -6px 12px color-mix(in srgb, var(--text) 6%, transparent),
-    inset 0 6px 12px color-mix(in srgb, var(--surface) 85%, transparent);
+    0 14px 26px color-mix(in srgb, var(--text) 13%, transparent),
+    0 4px 8px color-mix(in srgb, var(--text) 8%, transparent),
+    inset 0 -8px 14px color-mix(in srgb, var(--text) 7%, transparent),
+    inset 0 8px 14px color-mix(in srgb, var(--surface) 90%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 5%, transparent);
+  /* 押し込んだ表現（入力欄用）：内側の影だけで窪ませる */
+  --clay-press:
+    inset 7px 9px 18px color-mix(in srgb, var(--text) 11%, transparent),
+    inset -7px -9px 18px color-mix(in srgb, var(--surface) 82%, transparent),
+    0 2px 5px color-mix(in srgb, var(--text) 5%, transparent);
+  /* 縁の輪郭：同系のわずかに濃い色で粘土の輪郭を立てる */
+  --clay-edge: color-mix(in srgb, var(--text) 10%, var(--surface));
 }
 html[data-design="clay"] body::before {
   background:
@@ -915,54 +948,76 @@ html[data-design="clay"] body::before {
     radial-gradient(50% 42% at 88% 90%, color-mix(in srgb, var(--sub) 22%, transparent), transparent 70%);
 }
 html[data-design="clay"] .site-header {
-  background: var(--clay-face);
+  background: var(--clay-sheen), var(--clay-face);
   color: var(--text);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
-    0 16px 30px color-mix(in srgb, var(--text) 13%, transparent),
-    inset 0 -8px 16px color-mix(in srgb, var(--text) 5%, transparent);
+    0 22px 38px color-mix(in srgb, var(--text) 15%, transparent),
+    inset 0 -12px 20px color-mix(in srgb, var(--text) 6%, transparent),
+    inset 0 10px 18px color-mix(in srgb, var(--surface) 70%, transparent);
 }
 html[data-design="clay"] .site-header::after { display: none; }
 html[data-design="clay"] .header-sub { color: var(--muted-strong); }
 html[data-design="clay"] .palette-button {
-  background: color-mix(in srgb, var(--surface) 88%, var(--light));
+  background: var(--clay-sheen), color-mix(in srgb, var(--surface) 86%, var(--light));
   color: var(--text);
-  border: none;
+  border: 1px solid var(--clay-edge);
   border-radius: 999px;
   box-shadow: var(--clay-shadow-sm);
 }
-html[data-design="clay"] .palette-button:hover { background: color-mix(in srgb, var(--surface) 76%, var(--light)); }
+html[data-design="clay"] .palette-button:hover { background: var(--clay-sheen), color-mix(in srgb, var(--surface) 74%, var(--light)); }
+html[data-design="clay"] .palette-button:active {
+  box-shadow:
+    0 5px 10px color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 -4px 8px color-mix(in srgb, var(--text) 6%, transparent),
+    inset 0 6px 12px color-mix(in srgb, var(--text) 7%, transparent);
+}
 html[data-design="clay"] .palette-button:focus-visible { outline-color: var(--main); }
 html[data-design="clay"] .palette-menu {
-  background: var(--clay-face);
+  background: var(--clay-sheen), var(--clay-face);
   color: var(--text);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: none;
+  border: 1px solid var(--clay-edge);
   border-radius: 26px;
   box-shadow: var(--clay-shadow);
 }
 html[data-design="clay"] .summary-item,
 html[data-design="clay"] .card {
-  background: var(--clay-face);
+  background-image: var(--clay-grain), var(--clay-sheen);
+  background-size: 7px 7px, auto;
+  background-color: var(--clay-face);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--surface) 55%, transparent);
+  border: 1px solid var(--clay-edge);
   box-shadow: var(--clay-shadow);
 }
+/* 集計数字：面に対して読めるよう、メイン色を本文色へ寄せた派生色にする */
+html[data-design="clay"] .summary-num { color: color-mix(in srgb, var(--main) 45%, var(--text)); }
 html[data-design="clay"] .summary-item { border-radius: 26px; }
 html[data-design="clay"] .summary-item::before,
 html[data-design="clay"] .card::before { content: none; }
 html[data-design="clay"] .card { border-radius: 32px; }
 html[data-design="clay"] .card:hover,
 html[data-design="clay"] .card:focus-visible {
-  transform: translateY(-4px) scale(1.01);
-  border-color: transparent;
+  transform: translateY(-5px) scale(1.012);
+  border-color: var(--clay-edge);
   box-shadow:
-    0 26px 44px color-mix(in srgb, var(--text) 19%, transparent),
-    inset 0 -10px 18px color-mix(in srgb, var(--text) 7%, transparent),
-    inset 0 10px 18px color-mix(in srgb, var(--surface) 85%, transparent);
+    0 36px 60px color-mix(in srgb, var(--text) 21%, transparent),
+    0 10px 20px color-mix(in srgb, var(--text) 11%, transparent),
+    inset 0 -14px 24px color-mix(in srgb, var(--text) 9%, transparent),
+    inset 0 14px 22px color-mix(in srgb, var(--surface) 92%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
+}
+/* 押下：粘土が沈み込み、影が縮む */
+html[data-design="clay"] .card:active {
+  transform: translateY(-1px) scale(1.002);
+  box-shadow:
+    0 10px 18px color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 -8px 14px color-mix(in srgb, var(--text) 8%, transparent),
+    inset 0 10px 18px color-mix(in srgb, var(--text) 6%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
 }
 html[data-design="clay"] .card-thumb { border-bottom: none; }
 html[data-design="clay"] .card-body {
@@ -971,53 +1026,68 @@ html[data-design="clay"] .card-body {
   backdrop-filter: none;
   box-shadow: none;
 }
+/* 入力欄は粘土に指で押し込んだような窪み表現にする */
 html[data-design="clay"] .controls input[type="search"],
 html[data-design="clay"] .controls select {
-  background: var(--clay-face);
+  background: color-mix(in srgb, var(--surface-muted) 52%, var(--light));
   color: var(--text);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--surface) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
   border-radius: 20px;
-  box-shadow: var(--clay-shadow-sm);
+  box-shadow: var(--clay-press);
 }
 html[data-design="clay"] .badge {
-  border: none;
-  background: color-mix(in srgb, var(--surface-muted) 78%, var(--light));
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  background: var(--clay-sheen), color-mix(in srgb, var(--surface-muted) 72%, var(--light));
   box-shadow:
-    inset 0 -3px 6px color-mix(in srgb, var(--text) 7%, transparent),
-    inset 0 3px 6px color-mix(in srgb, var(--surface) 80%, transparent);
+    0 5px 10px color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 -4px 8px color-mix(in srgb, var(--text) 8%, transparent),
+    inset 0 4px 8px color-mix(in srgb, var(--surface) 85%, transparent);
 }
 html[data-design="clay"] .detail-btn {
   background: var(--main);
   color: var(--on-main);
-  border: none;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   border-radius: 999px;
   box-shadow:
-    0 10px 20px color-mix(in srgb, var(--main) 35%, transparent),
-    inset 0 2px 4px color-mix(in srgb, var(--on-main) 35%, transparent),
-    inset 0 -4px 8px color-mix(in srgb, var(--text) 16%, transparent);
+    0 14px 26px color-mix(in srgb, var(--main) 38%, transparent),
+    0 4px 8px color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 3px 6px color-mix(in srgb, var(--on-main) 45%, transparent),
+    inset 0 -7px 12px color-mix(in srgb, var(--text) 20%, transparent);
 }
 html[data-design="clay"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 88%, var(--sub)); }
+/* 押下：ボタンが沈み、影が縮む */
+html[data-design="clay"] .detail-btn:active {
+  box-shadow:
+    0 5px 10px color-mix(in srgb, var(--main) 30%, transparent),
+    inset 0 3px 8px color-mix(in srgb, var(--text) 22%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--on-main) 25%, transparent);
+}
 html[data-design="clay"] .modal {
-  background: var(--clay-face);
+  background-image: var(--clay-grain), var(--clay-sheen);
+  background-size: 7px 7px, auto;
+  background-color: var(--clay-face);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: none;
+  border: 1px solid var(--clay-edge);
   border-radius: 34px;
   box-shadow:
-    0 34px 64px color-mix(in srgb, var(--text) 24%, transparent),
-    inset 0 -12px 22px color-mix(in srgb, var(--text) 6%, transparent),
-    inset 0 12px 22px color-mix(in srgb, var(--surface) 85%, transparent);
+    0 40px 72px color-mix(in srgb, var(--text) 26%, transparent),
+    0 12px 24px color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 -14px 24px color-mix(in srgb, var(--text) 7%, transparent),
+    inset 0 14px 24px color-mix(in srgb, var(--surface) 90%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 5%, transparent);
 }
 html[data-design="clay"] .modal-close {
-  background: color-mix(in srgb, var(--surface) 88%, var(--light));
-  border: none;
+  background: var(--clay-sheen), color-mix(in srgb, var(--surface) 86%, var(--light));
+  border: 1px solid var(--clay-edge);
   box-shadow: var(--clay-shadow-sm);
 }
 html[data-design="clay"] .modal-repo {
-  background: color-mix(in srgb, var(--surface) 85%, var(--light));
-  border: none;
+  background: var(--clay-sheen), color-mix(in srgb, var(--surface) 84%, var(--light));
+  border: 1px solid var(--clay-edge);
+  box-shadow: var(--clay-shadow-sm);
 }
 
 /* ============ テーマ4: ニューモーフィズム（Neumorphism 2.0） ============ */
@@ -1025,7 +1095,7 @@ html[data-design="neumorphism"] {
   --neu-bg: color-mix(in srgb, var(--surface-muted) 58%, var(--bg));
   --neu-light-s: color-mix(in srgb, var(--surface) 68%, transparent);
   --neu-dark-s: color-mix(in srgb, #000000 20%, transparent);
-  --neu-out: 9px 9px 18px var(--neu-dark-s), -9px -9px 18px var(--neu-light-s);
+  --neu-out: 11px 11px 22px var(--neu-dark-s), -11px -11px 22px var(--neu-light-s);
   --neu-out-sm: 5px 5px 10px var(--neu-dark-s), -5px -5px 10px var(--neu-light-s);
   --neu-in: inset 6px 6px 12px var(--neu-dark-s), inset -6px -6px 12px var(--neu-light-s);
 }
@@ -1181,9 +1251,10 @@ html[data-design="big-type"] .card {
   background: color-mix(in srgb, var(--surface) 90%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
-  border: 2px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border: 2px solid color-mix(in srgb, var(--text) 24%, transparent);
   border-radius: 14px;
-  box-shadow: var(--shadow-lift);
+  /* ポスター印刷のような硬いオフセット影で文字の圧に合わせる */
+  box-shadow: 10px 10px 0 color-mix(in srgb, var(--text) 14%, transparent);
 }
 html[data-design="big-type"] .card::before { content: none; }
 html[data-design="big-type"] .card-body {
@@ -1219,13 +1290,68 @@ html[data-design="big-type"] .modal { border-radius: 16px; }
 html[data-design="big-type"] .modal-title { font-size: 2rem; font-weight: 900; }
 html[data-design="big-type"] footer { font-weight: 700; }
 
-/* ============ テーマ6: レトロフューチャー（Y2K／Vaporwave＋ポップレトロ） ============ */
+/* ============ テーマ6: レトロフューチャー（シンセウェイブ／VHS／ポップレトロ） ============ */
+/* 背景シーンの器を流用し、SVG を隠して CSS だけで夕焼け空＋太陽＋グリッド床を描く。
+   色はすべてパレット変数の color-mix 派生（夕焼けはメイン→サブ→アクセントの順に沈む） */
+html[data-design="retro-future"] .bg-scene {
+  display: block;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--main) 84%, var(--bg)) 0%,
+    color-mix(in srgb, var(--main) 55%, var(--sub)) 30%,
+    color-mix(in srgb, var(--sub) 52%, var(--accent)) 45%,
+    color-mix(in srgb, var(--accent) 42%, var(--light)) 54%,
+    color-mix(in srgb, var(--bg) 55%, var(--light)) 68%,
+    var(--bg) 84%);
+}
+html[data-design="retro-future"] .bg-scene svg { display: none; }
+/* 太陽：地平線付近の大きな円盤＋グロー。星屑ドットもこの層に敷く */
+html[data-design="retro-future"] .bg-scene::before {
+  background:
+    radial-gradient(color-mix(in srgb, var(--surface) 75%, transparent) 1.2px, transparent 1.6px),
+    radial-gradient(circle at 50% 34%,
+      color-mix(in srgb, var(--light) 92%, transparent) 0,
+      color-mix(in srgb, var(--light) 92%, transparent) 9vmin,
+      color-mix(in srgb, var(--accent) 88%, transparent) 13.5vmin,
+      color-mix(in srgb, var(--sub) 50%, transparent) 21vmin,
+      transparent 30vmin);
+  background-size: 230px 150px, auto;
+}
+/* グリッド床：遠近法で奥へ流れ込む床＋地平線のグロー。下端はマスクで溶かす */
+html[data-design="retro-future"] .bg-scene::after {
+  inset: auto;
+  top: 55%;
+  left: -50%;
+  width: 200%;
+  height: 62%;
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent) 60%, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, color-mix(in srgb, var(--sub) 60%, transparent) 2px, transparent 2px);
+  background-size: 100% 42px, 42px 100%;
+  border-top: 2px solid color-mix(in srgb, var(--light) 85%, transparent);
+  box-shadow: 0 -8px 42px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform: perspective(260px) rotateX(58deg);
+  transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 96%);
+}
+/* 走査線（スキャンライン）：VHS／CRT の薄い横縞＋周辺減光を全体に重ねる */
+html[data-design="retro-future"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background:
+    radial-gradient(125% 105% at 50% 38%, transparent 60%, color-mix(in srgb, var(--main) 16%, transparent) 100%),
+    repeating-linear-gradient(0deg,
+      color-mix(in srgb, var(--text) 5%, transparent) 0,
+      color-mix(in srgb, var(--text) 5%, transparent) 1px,
+      transparent 1px, transparent 4px);
+}
 html[data-design="retro-future"] body::before {
   background:
-    radial-gradient(65% 42% at 50% 0%, color-mix(in srgb, var(--sub) 24%, transparent), transparent 70%),
-    linear-gradient(color-mix(in srgb, var(--sub) 26%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent) 1px, transparent 1px);
-  background-size: auto, 42px 42px, 42px 42px;
+    radial-gradient(72% 36% at 50% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(50% 30% at 50% 0%, color-mix(in srgb, var(--sub) 20%, transparent), transparent 70%);
 }
 html[data-design="retro-future"] .site-header {
   background: color-mix(in srgb, var(--main) 76%, var(--text));
@@ -1237,49 +1363,70 @@ html[data-design="retro-future"] .site-header {
     0 18px 40px color-mix(in srgb, var(--text) 30%, transparent);
 }
 html[data-design="retro-future"] .site-header::after { box-shadow: 0 0 12px var(--sub); }
-/* クローム感のあるグラデーションタイトル */
+/* クローム感のあるグラデーションタイトル：上は鏡面の白、下へ行くほどネオン色に沈む */
 html[data-design="retro-future"] .header-inner h1 {
-  background: linear-gradient(180deg, var(--on-main) 0%, var(--sub) 55%, var(--accent) 82%, var(--light) 100%);
+  background: linear-gradient(180deg,
+    var(--light) 0%, var(--on-main) 34%,
+    color-mix(in srgb, var(--sub) 55%, var(--light)) 50%,
+    var(--sub) 63%, var(--accent) 86%, var(--light) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--sub) 45%, transparent));
+  filter:
+    drop-shadow(0 0 16px color-mix(in srgb, var(--sub) 55%, transparent))
+    drop-shadow(0 3px 3px color-mix(in srgb, var(--text) 40%, transparent));
   letter-spacing: 0.06em;
 }
 html[data-design="retro-future"] .summary-item,
 html[data-design="retro-future"] .card,
 html[data-design="retro-future"] .palette-menu {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  border: 1px solid color-mix(in srgb, var(--sub) 60%, transparent);
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--surface) 90%, var(--sub)),
+    color-mix(in srgb, var(--surface) 82%, var(--main)));
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  border: 1.5px solid color-mix(in srgb, var(--sub) 72%, transparent);
   border-radius: 12px;
   box-shadow:
-    0 0 18px color-mix(in srgb, var(--sub) 26%, transparent),
-    0 16px 32px color-mix(in srgb, var(--text) 18%, transparent);
+    0 0 24px color-mix(in srgb, var(--sub) 32%, transparent),
+    0 18px 36px color-mix(in srgb, var(--text) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--light) 70%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--sub) 10%, transparent);
   color: var(--text);
 }
-html[data-design="retro-future"] .summary-item::before,
-html[data-design="retro-future"] .card::before { content: none; }
+html[data-design="retro-future"] .summary-item::before { content: none; }
+/* カード上端のネオンバー（リム用マスクを外し、光る帯として使う） */
+html[data-design="retro-future"] .card::before {
+  inset: 0 0 auto 0;
+  height: 3px;
+  padding: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--sub), var(--accent), var(--light), var(--accent), var(--sub));
+  -webkit-mask: none;
+  mask: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 65%, transparent);
+}
 html[data-design="retro-future"] .summary-num {
   font-family: "Courier New", ui-monospace, monospace;
-  color: color-mix(in srgb, var(--sub) 58%, var(--text));
-  text-shadow: 0 0 10px color-mix(in srgb, var(--sub) 45%, transparent);
+  color: color-mix(in srgb, var(--sub) 48%, var(--text));
+  text-shadow: 0 0 12px color-mix(in srgb, var(--sub) 55%, transparent);
 }
 html[data-design="retro-future"] .card:hover,
 html[data-design="retro-future"] .card:focus-visible {
   transform: translateY(-5px);
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 78%, transparent);
   box-shadow:
-    0 0 26px color-mix(in srgb, var(--sub) 40%, transparent),
-    0 22px 40px color-mix(in srgb, var(--text) 22%, transparent);
+    0 0 38px color-mix(in srgb, var(--sub) 48%, transparent),
+    0 24px 44px color-mix(in srgb, var(--text) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--light) 80%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--sub) 14%, transparent);
 }
 html[data-design="retro-future"] .card-thumb {
   border-bottom: 1px solid color-mix(in srgb, var(--sub) 55%, transparent);
-  filter: saturate(1.18);
+  filter: saturate(1.35) contrast(1.06);
 }
 html[data-design="retro-future"] .card-body {
-  background: color-mix(in srgb, var(--surface) 52%, transparent);
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   box-shadow: none;
@@ -1316,14 +1463,17 @@ html[data-design="retro-future"] .detail-btn {
 }
 html[data-design="retro-future"] .detail-btn:hover { background: color-mix(in srgb, var(--sub) 16%, transparent); }
 html[data-design="retro-future"] .modal {
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  border: 1px solid color-mix(in srgb, var(--sub) 65%, transparent);
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--surface) 94%, var(--sub)),
+    color-mix(in srgb, var(--surface) 88%, var(--main)));
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
+  border: 1.5px solid color-mix(in srgb, var(--sub) 72%, transparent);
   border-radius: 14px;
   box-shadow:
-    0 0 34px color-mix(in srgb, var(--sub) 35%, transparent),
-    0 44px 84px color-mix(in srgb, var(--text) 34%, transparent);
+    0 0 44px color-mix(in srgb, var(--sub) 40%, transparent),
+    0 44px 84px color-mix(in srgb, var(--text) 36%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--light) 70%, transparent);
 }
 html[data-design="retro-future"] .modal-close {
   background: color-mix(in srgb, var(--surface) 80%, transparent);
@@ -1392,9 +1542,13 @@ html[data-design="neo-brutalism"] .card {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: var(--nb-border);
+  border-top: 9px solid var(--accent);
   border-radius: 12px;
   box-shadow: 8px 8px 0 var(--text);
 }
+/* カード上端のベタ帯はパレット色を順に回して高彩度の面を増やす */
+html[data-design="neo-brutalism"] .card:nth-child(3n+2) { border-top-color: var(--sub); }
+html[data-design="neo-brutalism"] .card:nth-child(3n) { border-top-color: var(--light); }
 html[data-design="neo-brutalism"] .card:hover,
 html[data-design="neo-brutalism"] .card:focus-visible {
   transform: translate(-2px, -2px);
@@ -1486,7 +1640,8 @@ html[data-design="visible-borders"] .palette-menu {
   box-shadow: 0 14px 30px color-mix(in srgb, var(--text) 14%, transparent);
 }
 html[data-design="visible-borders"] .summary-item {
-  background: transparent;
+  /* 方眼の上に紙片を置いたように、わずかに色味のある紙面にする */
+  background: color-mix(in srgb, var(--surface) 88%, var(--light));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 2px solid var(--text);
@@ -1497,7 +1652,7 @@ html[data-design="visible-borders"] .summary-item::before,
 html[data-design="visible-borders"] .card::before { content: none; }
 html[data-design="visible-borders"] .summary-num { color: var(--text); }
 html[data-design="visible-borders"] .card {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 93%, var(--light));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 2px solid var(--text);
@@ -1585,7 +1740,8 @@ html[data-design="material"] .palette-menu {
     0 24px 48px color-mix(in srgb, var(--text) 14%, transparent);
 }
 html[data-design="material"] .summary-item {
-  background: var(--surface);
+  /* トーナルサーフェス：面にサブ色を薄く混ぜて Material らしい色調の段差を作る */
+  background: color-mix(in srgb, var(--surface) 93%, var(--sub));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: none;
@@ -1596,7 +1752,9 @@ html[data-design="material"] .summary-item {
 }
 html[data-design="material"] .summary-item::before,
 html[data-design="material"] .card::before { content: none; }
-html[data-design="material"] .summary-num { color: var(--main); }
+/* 集計数字：メイン色の素色は暗いパレットで暗い面に沈むため、本文色へ寄せた
+   派生色にして面とのコントラストを確保する（他テーマの数字も同じ方針） */
+html[data-design="material"] .summary-num { color: color-mix(in srgb, var(--main) 50%, var(--text)); }
 html[data-design="material"] .card {
   background: var(--surface);
   -webkit-backdrop-filter: none;
@@ -1605,7 +1763,8 @@ html[data-design="material"] .card {
   border-radius: 16px;
   box-shadow:
     0 2px 5px color-mix(in srgb, var(--text) 13%, transparent),
-    0 10px 22px color-mix(in srgb, var(--text) 10%, transparent);
+    0 10px 22px color-mix(in srgb, var(--text) 10%, transparent),
+    0 26px 44px color-mix(in srgb, var(--text) 7%, transparent);
 }
 html[data-design="material"] .card:hover,
 html[data-design="material"] .card:focus-visible {
@@ -1696,7 +1855,13 @@ html[data-design="flat"] .summary-item {
 }
 html[data-design="flat"] .summary-item::before,
 html[data-design="flat"] .card::before { content: none; }
-html[data-design="flat"] .summary-num { color: var(--main); }
+/* 集計数字：メイン色の素色は暗いパレットで面に沈むため、本文色へ寄せた派生色にする */
+html[data-design="flat"] .summary-num { color: color-mix(in srgb, var(--main) 50%, var(--text)); }
+/* フラットな色面ブロック：集計カードごとにパレット色の面を割り当てる（文字は本文色で統一し、
+   面はどのパレットでも本文色と同系の明暗になるよう surface との混色に留める） */
+html[data-design="flat"] .summary-item:nth-child(2) { background: color-mix(in srgb, var(--light) 50%, var(--surface)); }
+html[data-design="flat"] .summary-item:nth-child(3) { background: color-mix(in srgb, var(--sub) 26%, var(--surface)); }
+html[data-design="flat"] .summary-item:nth-child(4) { background: color-mix(in srgb, var(--accent) 32%, var(--surface)); }
 html[data-design="flat"] .card {
   background: var(--surface);
   -webkit-backdrop-filter: none;
