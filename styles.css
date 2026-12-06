@@ -3,7 +3,12 @@
    CSS変数へ適用して駆動する。パレット順の比重イメージは
    メイン41% / サブ26% / ライト18% / アクセント15%（ヘッダーのストライプ）。
    背景はパレットから導出し、最も明るい色を背景に固定しない。
-   :root の初期値は Ocean Breeze パレットの導出値。 */
+   :root の初期値は Ocean Breeze パレットの導出値。
+
+   デザインはグラスモーフィズム：背景にパレット色のグローを敷き、
+   ヘッダー・カード・モーダル等を半透明サーフェス＋ backdrop-filter の
+   ガラス質感で統一する。ガラス色はすべて既存の CSS 変数から color-mix で
+   導出し、白・黒の直書きで固定しない（明／暗どちらのパレットでも破綻させない）。 */
 :root {
   --main: #023e8a;
   --sub: #48cae4;
@@ -18,6 +23,24 @@
   --border: #c4e2f0;
   --on-main: #f4fbff;
   --header-sub: #bfe3f5;
+
+  /* ガラス質感のトークン（すべてパレット変数から導出） */
+  --glass: color-mix(in srgb, var(--surface) 62%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 82%, transparent);
+  --glass-header: color-mix(in srgb, var(--main) 78%, transparent);
+  --glass-border: color-mix(in srgb, var(--text) 16%, transparent);
+  --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--surface) 65%, transparent);
+  --shadow-soft: 0 8px 32px color-mix(in srgb, var(--text) 12%, transparent);
+  --shadow-lift: 0 20px 48px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+/* backdrop-filter が効かない環境では不透明度を上げて可読性を確保する */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  :root {
+    --glass: color-mix(in srgb, var(--surface) 95%, transparent);
+    --glass-strong: var(--surface);
+    --glass-header: color-mix(in srgb, var(--main) 96%, transparent);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -29,12 +52,45 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  min-height: 100vh;
 }
 
-/* ヘッダー */
+/* 背景のグロー：パレット色を低アルファでぼんやり敷き、ガラスの下に色を透かす */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 48% at 10% 6%, color-mix(in srgb, var(--sub) 40%, transparent), transparent 70%),
+    radial-gradient(52% 44% at 90% 14%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
+    radial-gradient(68% 58% at 82% 90%, color-mix(in srgb, var(--light) 32%, transparent), transparent 72%),
+    radial-gradient(50% 42% at 16% 94%, color-mix(in srgb, var(--main) 28%, transparent), transparent 70%);
+}
+
+/* ヘッダー：sticky のガラスバー（メイン色ベタ塗りは廃止） */
 .site-header {
-  background: var(--main);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--glass-header);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
   color: var(--on-main);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--main) 26%, transparent);
+}
+/* ヘッダー下端の細いグラデーションライン */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sub), var(--light), var(--accent));
+  opacity: 0.9;
+  pointer-events: none;
 }
 .palette-stripe {
   display: flex;
@@ -47,7 +103,7 @@ body {
 .header-inner {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 28px 20px 24px;
+  padding: 24px 20px 22px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -75,16 +131,17 @@ body {
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--on-main) 45%, var(--main));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--on-main) 14%, var(--main));
+  border: 1px solid color-mix(in srgb, var(--on-main) 42%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--on-main) 14%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-main) 22%, transparent);
   color: var(--on-main);
   font: inherit;
   font-size: 0.95rem;
   cursor: pointer;
 }
 .palette-button:hover {
-  background: color-mix(in srgb, var(--on-main) 24%, var(--main));
+  background: color-mix(in srgb, var(--on-main) 24%, transparent);
 }
 .palette-button:focus-visible {
   outline: 2px solid var(--on-main);
@@ -136,11 +193,13 @@ body {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: var(--surface);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-highlight), var(--shadow-lift);
 }
 .palette-menu[hidden] { display: none; }
 .palette-item {
@@ -149,7 +208,7 @@ body {
   align-items: stretch;
   gap: 6px;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
 }
 .palette-item-head {
@@ -159,10 +218,10 @@ body {
 }
 .palette-item:hover,
 .palette-item:focus-visible {
-  background: var(--surface-muted);
+  background: color-mix(in srgb, var(--sub) 16%, transparent);
   outline: none;
 }
-.palette-item.is-selected { background: var(--surface-muted); }
+.palette-item.is-selected { background: color-mix(in srgb, var(--sub) 16%, transparent); }
 .palette-item-name { white-space: nowrap; }
 .palette-check {
   margin-left: auto;
@@ -178,7 +237,7 @@ main {
   padding: 20px;
 }
 
-/* 集計帯 */
+/* 集計帯：ガラスパネル */
 .summary {
   display: flex;
   gap: 12px;
@@ -186,10 +245,13 @@ main {
   margin-bottom: 16px;
 }
 .summary-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 18px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-highlight), var(--shadow-soft);
+  padding: 12px 20px;
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -198,14 +260,14 @@ main {
 .summary-num {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--main);
+  color: color-mix(in srgb, var(--main) 62%, var(--text));
 }
 .summary-label {
   font-size: 0.85rem;
   color: var(--muted);
 }
 
-/* 検索・絞り込み */
+/* 検索・絞り込み：ガラス質感に統一 */
 .controls {
   display: flex;
   gap: 10px;
@@ -214,25 +276,33 @@ main {
 }
 .controls input[type="search"] {
   flex: 1 1 220px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
   font-size: 1rem;
-  background: var(--surface);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--glass-highlight);
   color: var(--text);
 }
 .controls select {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
   font-size: 1rem;
-  background: var(--surface);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--glass-highlight);
   color: var(--text);
 }
+.controls input::placeholder { color: var(--muted); }
 .controls input:focus,
 .controls select:focus {
   outline: 2px solid var(--sub);
   outline-offset: 1px;
+  border-color: color-mix(in srgb, var(--sub) 55%, transparent);
 }
 
 .status-msg {
@@ -240,26 +310,33 @@ main {
   font-weight: 600;
 }
 
-/* カード */
+/* カード：ガラス質感、ホバーで浮き上がり縁がサブ色寄りに光る */
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  box-shadow: var(--glass-highlight), var(--shadow-soft);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .card:hover,
 .card:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--sub) 55%, transparent);
+  box-shadow:
+    var(--glass-highlight),
+    0 22px 46px color-mix(in srgb, var(--text) 16%, transparent),
+    0 8px 26px color-mix(in srgb, var(--sub) 22%, transparent);
   outline: none;
 }
 .card-thumb {
@@ -267,7 +344,8 @@ main {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  background: var(--surface-muted);
+  background: color-mix(in srgb, var(--surface-muted) 55%, transparent);
+  border-bottom: 1px solid var(--glass-border);
 }
 .card-body {
   padding: 14px 16px 16px;
@@ -294,13 +372,14 @@ main {
   padding: 2px 10px;
   border-radius: 999px;
   white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
 }
 .badge-web {
-  background: color-mix(in srgb, var(--sub) 24%, var(--surface));
+  background: color-mix(in srgb, var(--sub) 26%, transparent);
   color: color-mix(in srgb, var(--sub) 55%, var(--text));
 }
 .badge-local {
-  background: color-mix(in srgb, var(--light) 45%, var(--surface));
+  background: color-mix(in srgb, var(--light) 42%, transparent);
   color: color-mix(in srgb, var(--accent-text) 65%, var(--text));
 }
 .card-summary {
@@ -324,9 +403,9 @@ main {
 }
 .detail-btn {
   padding: 6px 16px;
-  border: 1px solid var(--sub);
+  border: 1px solid color-mix(in srgb, var(--sub) 55%, transparent);
   border-radius: 999px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--sub) 14%, transparent);
   color: color-mix(in srgb, var(--sub) 55%, var(--text));
   font: inherit;
   font-size: 0.88rem;
@@ -334,15 +413,17 @@ main {
   cursor: pointer;
 }
 .detail-btn:hover {
-  background: color-mix(in srgb, var(--sub) 18%, var(--surface));
+  background: color-mix(in srgb, var(--sub) 26%, transparent);
 }
 
-/* 詳細モーダル */
+/* 詳細モーダル：ガラスパネル＋背景ブラー */
 .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.55);
+  background: color-mix(in srgb, var(--text) 42%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -351,15 +432,18 @@ main {
 .modal-overlay[hidden] { display: none; }
 .modal {
   position: relative;
-  background: var(--surface);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
   color: var(--text);
-  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
   max-width: 640px;
   width: 100%;
   max-height: 88vh;
   overflow-y: auto;
   padding: 20px 22px 24px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--glass-highlight), 0 28px 64px color-mix(in srgb, var(--text) 26%, transparent);
 }
 .modal-close {
   position: absolute;
@@ -367,9 +451,9 @@ main {
   right: 12px;
   width: 36px;
   height: 36px;
-  border: none;
+  border: 1px solid var(--glass-border);
   border-radius: 50%;
-  background: var(--surface-muted);
+  background: color-mix(in srgb, var(--surface-muted) 65%, transparent);
   color: var(--text);
   font-size: 1.2rem;
   line-height: 1;
@@ -380,8 +464,8 @@ main {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 10px;
-  background: var(--surface-muted);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-muted) 55%, transparent);
   margin-bottom: 14px;
 }
 .modal-head {
@@ -423,18 +507,19 @@ main {
   color: var(--on-main);
   font-weight: 700;
   text-decoration: none;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--main) 35%, transparent);
 }
 .modal-open:hover { opacity: 0.88; }
 .modal-repo {
   padding: 10px 20px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--surface) 40%, transparent);
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
 }
-.modal-repo:hover { background: var(--surface-muted); }
+.modal-repo:hover { background: color-mix(in srgb, var(--surface-muted) 65%, transparent); }
 
 footer {
   max-width: 1080px;
@@ -451,4 +536,9 @@ footer {
   .palette-dropdown { width: 100%; }
   .palette-button { width: 100%; }
   .palette-menu { min-width: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover, .card:focus-visible { transform: none; }
 }
