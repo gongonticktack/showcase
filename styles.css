@@ -31,15 +31,16 @@
   /* ガラス質感のトークン（すべてパレット変数から導出）
      すりガラス感は強い blur ＋乳白寄りの半透明サーフェスで作り、
      立体感は多層シャドウと上端ハイライト＋下端の内側シェードで出す。 */
-  --glass: color-mix(in srgb, var(--surface) 47%, transparent);
-  --glass-strong: color-mix(in srgb, var(--surface) 70%, transparent);
+  --glass: color-mix(in srgb, var(--surface) 50%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 74%, transparent);
   /* カード専用：説明欄の透明感を出すため、本体はさらに薄くする。
-     サムネイル画像が上部を覆うので、カード面のスペキュラは弱めでよい */
-  --glass-card: color-mix(in srgb, var(--surface) 15%, transparent);
-  --glass-card-body: color-mix(in srgb, var(--surface) 6%, transparent);
+     サムネイル画像が上部を覆うので、カード面のスペキュラは弱めでよい。
+     背景シーンを濃く落とした分、明るいガラス面との色分けで透け感が立つ */
+  --glass-card: color-mix(in srgb, var(--surface) 20%, transparent);
+  --glass-card-body: color-mix(in srgb, var(--surface) 10%, transparent);
   --glass-specular-card: radial-gradient(140% 105% at 16% -6%,
-    color-mix(in srgb, var(--surface) 30%, transparent) 0%,
-    color-mix(in srgb, var(--surface) 12%, transparent) 38%,
+    color-mix(in srgb, var(--surface) 38%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 16%, transparent) 38%,
     transparent 70%);
   --glass-header: color-mix(in srgb, var(--main) 66%, transparent);
   --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
@@ -131,6 +132,18 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  /* シーン側は彩度を上げて沈め、前面の明るいガラスと色分けする */
+  filter: saturate(1.35) brightness(0.86);
+}
+/* シーンに濃い色味の膜をかけ、背景と前面の明度差をはっきりさせる */
+.bg-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--main) 42%, transparent) 0%,
+    color-mix(in srgb, var(--main) 26%, transparent) 55%,
+    color-mix(in srgb, var(--text) 34%, transparent) 100%);
 }
 .bg-scene::after {
   content: "";
@@ -145,9 +158,9 @@ body {
     radial-gradient(120% 90% at 50% 42%, transparent 55%,
       color-mix(in srgb, var(--text) 10%, transparent) 100%),
     linear-gradient(180deg,
-      color-mix(in srgb, var(--bg) 18%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 40%, transparent) 55%,
-      color-mix(in srgb, var(--bg) 54%, transparent) 100%);
+      color-mix(in srgb, var(--bg) 10%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 26%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 40%, transparent) 100%);
 }
 /* サーバーラックの LED ドット（色はパレットから） */
 .bg-scene .led-a { fill: var(--accent); }
