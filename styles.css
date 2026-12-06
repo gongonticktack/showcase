@@ -7,7 +7,9 @@
 
    デザインはグラスモーフィズム：背景にパレット色のグローを敷き、
    ヘッダー・カード・モーダル等を半透明サーフェス＋ backdrop-filter の
-   ガラス質感で統一する。ガラス色はすべて既存の CSS 変数から color-mix で
+   ガラス質感で統一する。強い blur（22〜28px）＋乳白寄りサーフェスで
+   すりガラス感を出し、多層シャドウ・上端ハイライト・斜めシーンで
+   立体感を持たせる。ガラス色はすべて既存の CSS 変数から color-mix で
    導出し、白・黒の直書きで固定しない（明／暗どちらのパレットでも破綻させない）。 */
 :root {
   --main: #023e8a;
@@ -24,14 +26,33 @@
   --on-main: #f4fbff;
   --header-sub: #bfe3f5;
 
-  /* ガラス質感のトークン（すべてパレット変数から導出） */
-  --glass: color-mix(in srgb, var(--surface) 62%, transparent);
-  --glass-strong: color-mix(in srgb, var(--surface) 82%, transparent);
-  --glass-header: color-mix(in srgb, var(--main) 78%, transparent);
-  --glass-border: color-mix(in srgb, var(--text) 16%, transparent);
-  --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--surface) 65%, transparent);
-  --shadow-soft: 0 8px 32px color-mix(in srgb, var(--text) 12%, transparent);
-  --shadow-lift: 0 20px 48px color-mix(in srgb, var(--text) 18%, transparent);
+  /* ガラス質感のトークン（すべてパレット変数から導出）
+     すりガラス感は強い blur ＋乳白寄りの半透明サーフェスで作り、
+     立体感は多層シャドウと上端ハイライト＋下端の内側シェードで出す。 */
+  --glass: color-mix(in srgb, var(--surface) 64%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 85%, transparent);
+  --glass-header: color-mix(in srgb, var(--main) 74%, transparent);
+  --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
+  /* ガラスの厚み：上端の光の縁＋下端の内側シェード */
+  --glass-highlight:
+    inset 0 1px 0 color-mix(in srgb, var(--surface) 85%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--text) 9%, transparent);
+  /* 斜めの光沢（シーン）：左上から差す淡い光 */
+  --glass-sheen: linear-gradient(135deg,
+    color-mix(in srgb, var(--surface) 30%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 10%, transparent) 34%,
+    transparent 58%);
+  /* 多層シャドウ：近い濃い影＋遠い柔らかい影で浮き上がらせる */
+  --shadow-soft:
+    0 2px 6px color-mix(in srgb, var(--text) 9%, transparent),
+    0 14px 34px color-mix(in srgb, var(--text) 15%, transparent);
+  --shadow-lift:
+    0 4px 12px color-mix(in srgb, var(--text) 12%, transparent),
+    0 30px 60px color-mix(in srgb, var(--text) 24%, transparent);
+  --shadow-hover:
+    0 6px 14px color-mix(in srgb, var(--text) 12%, transparent),
+    0 30px 56px color-mix(in srgb, var(--text) 20%, transparent),
+    0 12px 32px color-mix(in srgb, var(--sub) 26%, transparent);
 }
 
 /* backdrop-filter が効かない環境では不透明度を上げて可読性を確保する */
@@ -63,10 +84,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(58% 48% at 10% 6%, color-mix(in srgb, var(--sub) 40%, transparent), transparent 70%),
-    radial-gradient(52% 44% at 90% 14%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
-    radial-gradient(68% 58% at 82% 90%, color-mix(in srgb, var(--light) 32%, transparent), transparent 72%),
-    radial-gradient(50% 42% at 16% 94%, color-mix(in srgb, var(--main) 28%, transparent), transparent 70%);
+    radial-gradient(58% 48% at 10% 6%, color-mix(in srgb, var(--sub) 50%, transparent), transparent 70%),
+    radial-gradient(52% 44% at 90% 14%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%),
+    radial-gradient(68% 58% at 82% 90%, color-mix(in srgb, var(--light) 40%, transparent), transparent 72%),
+    radial-gradient(50% 42% at 16% 94%, color-mix(in srgb, var(--main) 36%, transparent), transparent 70%);
 }
 
 /* ヘッダー：sticky のガラスバー（メイン色ベタ塗りは廃止） */
@@ -75,10 +96,13 @@ body::before {
   top: 0;
   z-index: 50;
   background: var(--glass-header);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
   color: var(--on-main);
-  box-shadow: 0 12px 36px color-mix(in srgb, var(--main) 26%, transparent);
+  /* 本文レイヤーとの段差を出す下向きの多層シャドウ */
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--main) 22%, transparent),
+    0 18px 42px color-mix(in srgb, var(--main) 30%, transparent);
 }
 /* ヘッダー下端の細いグラデーションライン */
 .site-header::after {
@@ -193,9 +217,9 @@ body::before {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  background: var(--glass-sheen), var(--glass-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
   color: var(--text);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
@@ -245,9 +269,9 @@ main {
   margin-bottom: 16px;
 }
 .summary-item {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+  background: var(--glass-sheen), var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
   border: 1px solid var(--glass-border);
   border-radius: 18px;
   box-shadow: var(--glass-highlight), var(--shadow-soft);
@@ -281,9 +305,9 @@ main {
   border-radius: 14px;
   font-size: 1rem;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  box-shadow: var(--glass-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--glass-highlight), 0 6px 18px color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
 }
 .controls select {
@@ -292,9 +316,9 @@ main {
   border-radius: 14px;
   font-size: 1rem;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  box-shadow: var(--glass-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--glass-highlight), 0 6px 18px color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
 }
 .controls input::placeholder { color: var(--muted); }
@@ -317,9 +341,9 @@ main {
   gap: 16px;
 }
 .card {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  background: var(--glass-sheen), var(--glass);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--glass-border);
   border-radius: 20px;
   overflow: hidden;
@@ -327,16 +351,13 @@ main {
   flex-direction: column;
   cursor: pointer;
   box-shadow: var(--glass-highlight), var(--shadow-soft);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .card:hover,
 .card:focus-visible {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--sub) 55%, transparent);
-  box-shadow:
-    var(--glass-highlight),
-    0 22px 46px color-mix(in srgb, var(--text) 16%, transparent),
-    0 8px 26px color-mix(in srgb, var(--sub) 22%, transparent);
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--sub) 60%, transparent);
+  box-shadow: var(--glass-highlight), var(--shadow-hover);
   outline: none;
 }
 .card-thumb {
@@ -421,9 +442,9 @@ main {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: color-mix(in srgb, var(--text) 42%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--text) 46%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -432,9 +453,9 @@ main {
 .modal-overlay[hidden] { display: none; }
 .modal {
   position: relative;
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  background: var(--glass-sheen), var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
   color: var(--text);
   border: 1px solid var(--glass-border);
   border-radius: 22px;
@@ -443,7 +464,11 @@ main {
   max-height: 88vh;
   overflow-y: auto;
   padding: 20px 22px 24px;
-  box-shadow: var(--glass-highlight), 0 28px 64px color-mix(in srgb, var(--text) 26%, transparent);
+  /* 一段深いレイヤーに見せる強い多層シャドウ */
+  box-shadow:
+    var(--glass-highlight),
+    0 6px 16px color-mix(in srgb, var(--text) 16%, transparent),
+    0 40px 84px color-mix(in srgb, var(--text) 32%, transparent);
 }
 .modal-close {
   position: absolute;
