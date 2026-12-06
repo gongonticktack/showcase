@@ -612,20 +612,20 @@ function buildCard(repo) {
 }
 
 // ---- 詳細モーダル ----
-// 「使っている様子」の画面録画GIF（Supabase Storage: showcase-demos バケット）
-// GIFがあるリポジトリだけモーダルの「使い方」の下に表示する
+// 操作デモの画面録画GIF（Supabase Storage: showcase-demos バケット）
+// GIFがあるリポジトリだけモーダルの「使い方」欄の中に表示する（?v=2 は差し替え時のキャッシュ回避）
 const DEMO_GIF_BASE =
   "https://ngsfugndmboqquyksnwr.supabase.co/storage/v1/object/public/showcase-demos/";
 const DEMO_GIFS = {
-  jobdex: "jobdex.gif",
-  earnings_atelier: "earnings_atelier.gif",
-  exam_dojo: "exam_dojo.gif",
-  tool_trove: "tool_trove.gif",
-  whats_for_dinner: "whats_for_dinner.gif",
-  ear_snacks: "ear_snacks.gif",
-  stock_seeds: "stock_seeds.gif",
-  ai_tinkerlab: "ai_tinkerlab.gif",
-  it_postman: "it_postman.gif",
+  jobdex: "jobdex.gif?v=2",
+  earnings_atelier: "earnings_atelier.gif?v=2",
+  exam_dojo: "exam_dojo.gif?v=2",
+  tool_trove: "tool_trove.gif?v=2",
+  whats_for_dinner: "whats_for_dinner.gif?v=2",
+  ear_snacks: "ear_snacks.gif?v=2",
+  stock_seeds: "stock_seeds.gif?v=2",
+  ai_tinkerlab: "ai_tinkerlab.gif?v=2",
+  it_postman: "it_postman.gif?v=2",
 };
 
 const overlay = () => document.getElementById("modal-overlay");

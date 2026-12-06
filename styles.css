@@ -661,6 +661,7 @@ main {
   font-size: 0.95rem;
 }
 .modal-usage { white-space: pre-wrap; }
+.modal-demo { margin-top: 14px; }
 .modal-demo-img {
   display: block;
   width: 100%;
