@@ -131,6 +131,116 @@ const PALETTES = [
       onMain: "#F6E9F1", headerSub: "#D9BCCD",
     },
   },
+  {
+    name: "Sage Cream",
+    colors: ["#FFC6AC", "#FFF6DC", "#C4C1A4", "#9E9FA5"],
+    vars: {
+      main: "#6B705C", sub: "#9E9FA5", light: "#FFF6DC", accent: "#FFC6AC",
+      accentText: "#8A5A3B",
+      bg: "#FBF8EC", surface: "#FFFDF6", surfaceMuted: "#EFEAD6",
+      text: "#3A3D33", muted: "#74786A", border: "#DDD8C2",
+      onMain: "#FFFDF6", headerSub: "#E4E8D3",
+    },
+  },
+  {
+    name: "Coral Flame",
+    colors: ["#FFEDCE", "#FFC193", "#FF8383", "#FF3737"],
+    vars: {
+      main: "#D92B2B", sub: "#FF8383", light: "#FFEDCE", accent: "#FFC193",
+      accentText: "#C22418",
+      bg: "#FFF6E8", surface: "#FFFCF5", surfaceMuted: "#FDEBD2",
+      text: "#4A1F16", muted: "#96685A", border: "#F5D9B8",
+      onMain: "#FFFCF5", headerSub: "#FFD9C4",
+    },
+  },
+  {
+    name: "Nebula Night",
+    colors: ["#1E104E", "#452E5A", "#FF653F", "#FFC85C"],
+    vars: {
+      main: "#1E104E", sub: "#FF653F", light: "#452E5A", accent: "#FFC85C",
+      accentText: "#FFC85C",
+      bg: "#150A38", surface: "#241457", surfaceMuted: "#2E1B66",
+      text: "#F2EDFF", muted: "#AEA3D4", border: "#3D2A75",
+      onMain: "#F2EDFF", headerSub: "#C9BDF0",
+    },
+  },
+  {
+    name: "Candy Soda",
+    colors: ["#9ED3DC", "#FEFD99", "#FCB7C7", "#CA6180"],
+    vars: {
+      main: "#2E7D96", sub: "#CA6180", light: "#FEFD99", accent: "#9ED3DC",
+      accentText: "#B23A5E",
+      bg: "#FDFDF2", surface: "#FEFFFE", surfaceMuted: "#F3F6DC",
+      text: "#33393B", muted: "#75807E", border: "#DEE8C8",
+      onMain: "#FEFFFE", headerSub: "#D8EFF5",
+    },
+  },
+  {
+    name: "Wine Mint",
+    colors: ["#6E1A37", "#AE2448", "#72BAA9", "#D5E7B5"],
+    vars: {
+      main: "#6E1A37", sub: "#AE2448", light: "#D5E7B5", accent: "#72BAA9",
+      accentText: "#8FD8C6",
+      bg: "#220711", surface: "#35101E", surfaceMuted: "#421627",
+      text: "#F9EDF2", muted: "#C4A3B0", border: "#572036",
+      onMain: "#F9EDF2", headerSub: "#E3C3CF",
+    },
+  },
+  {
+    name: "Retro Signal",
+    colors: ["#DB1A1A", "#FFF6F6", "#8CC7C4", "#2C687B"],
+    vars: {
+      main: "#2C687B", sub: "#DB1A1A", light: "#FFF6F6", accent: "#8CC7C4",
+      accentText: "#B01313",
+      bg: "#F7FBFB", surface: "#FEFEFE", surfaceMuted: "#E4F0EF",
+      text: "#1E3238", muted: "#5F7A80", border: "#CFE2E0",
+      onMain: "#FFF6F6", headerSub: "#C4DEE4",
+    },
+  },
+  {
+    name: "Deep Lagoon",
+    colors: ["#557B83", "#39AEA9", "#A2D5AB", "#E5EFC1"],
+    vars: {
+      main: "#2F5D66", sub: "#39AEA9", light: "#E5EFC1", accent: "#A2D5AB",
+      accentText: "#1F7A6E",
+      bg: "#F2F8EC", surface: "#FCFEF8", surfaceMuted: "#E2EFD8",
+      text: "#1F3A38", muted: "#5E7A72", border: "#CFE3CE",
+      onMain: "#F4FBF2", headerSub: "#CDE8DF",
+    },
+  },
+  {
+    name: "Pastel Dream",
+    colors: ["#FFD5E5", "#FFFFDD", "#A0FFE6", "#81F5FF"],
+    vars: {
+      main: "#7B61A8", sub: "#4FB8C9", light: "#FFFFDD", accent: "#FFD5E5",
+      accentText: "#B04A7E",
+      bg: "#FEFEF6", surface: "#FEFFFE", surfaceMuted: "#FDF3E3",
+      text: "#3E3A52", muted: "#7E7A96", border: "#E8E4C8",
+      onMain: "#FEFFFE", headerSub: "#E4DCF5",
+    },
+  },
+  {
+    name: "Forest Floor",
+    colors: ["#328E6E", "#67AE6E", "#90C67C", "#E1EEBC"],
+    vars: {
+      main: "#1F6B4A", sub: "#328E6E", light: "#E1EEBC", accent: "#90C67C",
+      accentText: "#1F7A4D",
+      bg: "#F4FAEC", surface: "#FDFFFA", surfaceMuted: "#E6F2D4",
+      text: "#20392A", muted: "#617A68", border: "#D2E4C2",
+      onMain: "#F2FBEE", headerSub: "#CDE8CE",
+    },
+  },
+  {
+    name: "Sorbet Pop",
+    colors: ["#FFD36E", "#FFF56D", "#99FFCD", "#9FB4FF"],
+    vars: {
+      main: "#4A5FC1", sub: "#E8A91C", light: "#FFF56D", accent: "#99FFCD",
+      accentText: "#9A6E00",
+      bg: "#FFFEF2", surface: "#FFFEFA", surfaceMuted: "#FCF3CE",
+      text: "#33352E", muted: "#7C7E6E", border: "#EDE6BC",
+      onMain: "#FFFEFA", headerSub: "#DCE2FF",
+    },
+  },
 ];
 
 const PALETTE_VAR_KEYS = {
@@ -174,6 +284,114 @@ function buildBar(palette) {
   return bar;
 }
 
+// リロード時と新規アクセス時のみ選び直し、アプリ内移動では維持する判定
+// （単一ページ＝常にTOP画面扱い。パレットとデザインで共通）
+function shouldRandomize() {
+  const navEntry = performance.getEntriesByType("navigation")[0];
+  const navType = navEntry ? navEntry.type : "navigate";
+  const fromSameApp = !!document.referrer && document.referrer.startsWith(location.origin);
+  return navType === "reload" || !fromSameApp;
+}
+
+// デザイン（UIテーマ）。パレットとは独立したランダム軸で、
+// <html data-design="..."> を切り替えて styles.css のテーマ別ブロックが効く。
+const DESIGNS = [
+  { id: "liquid-glass", name: "リキッドグラス" },
+  { id: "collage", name: "コラージュ" },
+  { id: "clay", name: "クレイ" },
+  { id: "neumorphism", name: "ニューモーフィズム" },
+  { id: "big-type", name: "ビッグタイポ" },
+  { id: "retro-future", name: "レトロフューチャー" },
+  { id: "neo-brutalism", name: "ネオブルータリズム" },
+  { id: "visible-borders", name: "ボーダー可視化" },
+  { id: "material", name: "マテリアル" },
+  { id: "flat", name: "フラット" },
+];
+
+function applyDesign(design) {
+  document.documentElement.dataset.design = design.id;
+}
+
+function initDesign() {
+  const button = document.getElementById("design-button");
+  const buttonName = document.getElementById("design-button-name");
+  const menu = document.getElementById("design-menu");
+  if (!button || !menu) return;
+
+  function closeMenu() {
+    menu.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  }
+  function openMenu() {
+    // もう一方のプルダウンは閉じる
+    const other = document.getElementById("palette-menu");
+    if (other) other.hidden = true;
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+  }
+
+  function selectDesign(index) {
+    const design = DESIGNS[index];
+    applyDesign(design);
+    try { sessionStorage.setItem("appDesignIndex", String(index)); } catch (e) {}
+    buttonName.textContent = design.name;
+    [...menu.children].forEach((item, i) => {
+      const selected = i === index;
+      item.classList.toggle("is-selected", selected);
+      item.setAttribute("aria-selected", String(selected));
+    });
+  }
+
+  DESIGNS.forEach((design, i) => {
+    const item = el("li", "palette-item");
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", "false");
+    item.tabIndex = -1;
+    const head = el("span", "palette-item-head");
+    head.appendChild(el("span", "palette-item-name", design.name));
+    head.appendChild(el("span", "palette-check", "✓"));
+    item.appendChild(head);
+    item.addEventListener("click", () => {
+      selectDesign(i);
+      closeMenu();
+      button.focus();
+    });
+    menu.appendChild(item);
+  });
+
+  button.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (menu.hidden) openMenu();
+    else closeMenu();
+  });
+  menu.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !menu.hidden) {
+      closeMenu();
+      button.focus();
+    }
+  });
+
+  // ?design=<id> があれば最優先でそのテーマにする（確認用にも使う）
+  const queryDesign = new URLSearchParams(location.search).get("design");
+  const queryIndex = DESIGNS.findIndex((d) => d.id === queryDesign);
+  if (queryIndex >= 0) {
+    selectDesign(queryIndex);
+    return;
+  }
+
+  let savedDesign = null;
+  try { savedDesign = sessionStorage.getItem("appDesignIndex"); } catch (e) {}
+  if (shouldRandomize()) savedDesign = null;
+  const savedIndex = savedDesign === null ? NaN : parseInt(savedDesign, 10);
+  if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < DESIGNS.length) {
+    selectDesign(savedIndex);
+  } else {
+    selectDesign(Math.floor(Math.random() * DESIGNS.length));
+  }
+}
+
 function initPalette() {
   const button = document.getElementById("palette-button");
   const buttonSwatch = document.getElementById("palette-button-swatch");
@@ -185,6 +403,9 @@ function initPalette() {
     button.setAttribute("aria-expanded", "false");
   }
   function openMenu() {
+    // もう一方のプルダウンは閉じる
+    const other = document.getElementById("design-menu");
+    if (other) other.hidden = true;
     menu.hidden = false;
     button.setAttribute("aria-expanded", "true");
   }
@@ -239,12 +460,9 @@ function initPalette() {
   });
 
   // 単一ページ＝常にTOP画面扱い: リロード時と新規アクセス時のみランダムに選び直す
-  const navEntry = performance.getEntriesByType('navigation')[0];
-  const navType = navEntry ? navEntry.type : 'navigate';
-  const fromSameApp = !!document.referrer && document.referrer.startsWith(location.origin);
   let savedPalette = null;
   try { savedPalette = sessionStorage.getItem('appPaletteIndex'); } catch (e) {}
-  if (navType === 'reload' || !fromSameApp) savedPalette = null;
+  if (shouldRandomize()) savedPalette = null;
   const savedIndex = savedPalette === null ? NaN : parseInt(savedPalette, 10);
   if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < PALETTES.length) {
     selectPalette(savedIndex);
@@ -254,6 +472,53 @@ function initPalette() {
 }
 
 let allRepos = [];
+let firstRenderDone = false;
+
+// ---- 共通インタラクション層（全テーマ共通） ----
+// スクロールテリング（軽量版）：カードが視界に入るとフェード＋スライドイン。
+// 初回描画のカードだけを対象にし、絞り込み後の再描画では即時表示する。
+// 動きは transform ではなく translate / opacity で行い、テーマ側の
+// transform（ホバーの浮き・傾き、コラージュの回転）と競合させない。
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = window.matchMedia("(pointer: fine)").matches;
+let revealObserver = null;
+
+function primeReveal() {
+  if (reduceMotion || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("js-reveal");
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-inview");
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.08 }
+  );
+}
+
+// 体験型3D：細かいポインタでのみ、カードがマウス位置で軽く傾く。
+// インライン transform で当てるため、離れたら消してテーマ側ホバーに戻す。
+function attachTilt(card) {
+  if (!finePointer || reduceMotion) return;
+  card.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transition = "transform 0.1s ease-out";
+    card.style.transform =
+      "perspective(900px) rotateX(" + (-py * 6).toFixed(2) + "deg)" +
+      " rotateY(" + (px * 6).toFixed(2) + "deg) translateY(-4px)";
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.transition = "";
+    card.style.transform = "";
+  });
+}
 
 async function fetchRepos() {
   try {
@@ -341,6 +606,8 @@ function buildCard(repo) {
     if (e.key === "Enter") open();
   });
 
+  attachTilt(card);
+
   return card;
 }
 
@@ -425,7 +692,14 @@ function render() {
 
   const grid = document.getElementById("cards");
   grid.innerHTML = "";
-  for (const r of shown) grid.appendChild(buildCard(r));
+  const animateIn = !!revealObserver && !firstRenderDone;
+  for (const r of shown) {
+    const card = buildCard(r);
+    grid.appendChild(card);
+    if (animateIn) revealObserver.observe(card);
+    else card.classList.add("is-inview");
+  }
+  firstRenderDone = true;
 
   const msg = document.getElementById("status-msg");
   if (shown.length === 0) {
@@ -462,6 +736,8 @@ async function init() {
   document.getElementById("filter-type").addEventListener("change", render);
 }
 
+initDesign();
 initPalette();
 initModal();
+primeReveal();
 init();

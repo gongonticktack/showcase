@@ -709,3 +709,1044 @@ footer {
   .card:hover, .card:focus-visible { transform: none; }
   .bg-scene .led-blink { animation: none; }
 }
+
+/* ============================================================
+   デザイン（UIテーマ）× カラーパレット
+   <html data-design="..."> でテーマを切り替える。ベース（無指定時と
+   liquid-glass）は上のリキッドグラス実装そのもの。テーマ側では色を
+   固定せず、すべてのテーマがパレット CSS 変数から色を導出する
+   （デザインとパレットは独立したランダム軸）。
+   ============================================================ */
+
+/* ヘッダーのプルダウン2つ（デザイン／パレット）を並べる */
+.header-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.design-mark { font-size: 0.9rem; line-height: 1; }
+
+/* データセンターの背景シーンはリキッドグラス専用 */
+html:not([data-design="liquid-glass"]) .bg-scene { display: none; }
+
+/* ---- 共通インタラクション層 ---- */
+/* スクロールテリング（軽量版）：視界に入ったカードがフェード＋スライドイン。
+   transform ではなく translate / opacity で動かし、テーマ側の transform
+   （ホバーの浮き・傾き）や rotate（コラージュの傾け）と競合させない */
+html.js-reveal .card { opacity: 0; translate: 0 16px; }
+html.js-reveal .card.is-inview {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.55s ease,
+    translate 0.55s cubic-bezier(0.22, 0.8, 0.32, 1),
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+/* マイクロインタラクション：押下でわずかに沈む（scale は独立プロパティで
+   テーマ側 transform と競合しない） */
+.detail-btn, .palette-button, .modal-open, .modal-repo, .modal-close {
+  transition: scale 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+.detail-btn:active, .palette-button:active, .modal-open:active,
+.modal-repo:active, .modal-close:active { scale: 0.96; }
+.card:active { scale: 0.995; }
+
+@media (max-width: 600px) {
+  .header-controls { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-reveal .card { opacity: 1; translate: none; transition: none; }
+  .detail-btn:active, .palette-button:active, .modal-open:active,
+  .modal-repo:active, .modal-close:active, .card:active { scale: none; }
+}
+
+/* ============ テーマ2: コラージュ（Scrapbook／アンチグリッド） ============ */
+html[data-design="collage"] body::before {
+  background:
+    radial-gradient(46% 36% at 88% 4%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(40% 32% at 4% 88%, color-mix(in srgb, var(--sub) 16%, transparent), transparent 70%),
+    radial-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1.4px, transparent 1.5px);
+  background-size: auto, auto, 22px 22px;
+}
+html[data-design="collage"] .site-header {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text);
+  border-bottom: 3px solid color-mix(in srgb, var(--text) 78%, transparent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--sub) 45%, transparent);
+}
+html[data-design="collage"] .site-header::after { display: none; }
+html[data-design="collage"] .header-sub { color: var(--muted-strong); }
+html[data-design="collage"] .palette-button {
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
+  border-radius: 14px 18px 13px 19px / 18px 13px 19px 14px;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--text) 55%, transparent);
+}
+html[data-design="collage"] .palette-button:hover { background: color-mix(in srgb, var(--surface-muted) 65%, var(--light)); }
+html[data-design="collage"] .palette-button:focus-visible { outline-color: var(--text); }
+html[data-design="collage"] .palette-menu {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
+  border-radius: 16px 20px 15px 21px / 20px 15px 21px 16px;
+  box-shadow: 7px 9px 0 color-mix(in srgb, var(--main) 30%, transparent);
+}
+html[data-design="collage"] .summary-item {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
+  border-radius: 15px 19px 14px 20px / 19px 14px 20px 15px;
+  box-shadow: 5px 6px 0 color-mix(in srgb, var(--sub) 38%, transparent);
+}
+html[data-design="collage"] .summary-item::before { content: none; }
+html[data-design="collage"] .summary-item:nth-child(odd) { rotate: -1.2deg; }
+html[data-design="collage"] .summary-item:nth-child(even) { rotate: 1deg; }
+html[data-design="collage"] .summary-num { color: var(--text); }
+html[data-design="collage"] .controls input[type="search"],
+html[data-design="collage"] .controls select {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
+  border-radius: 13px 17px 12px 18px / 17px 12px 18px 13px;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+}
+html[data-design="collage"] .card {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
+  border-radius: 16px 24px 14px 26px / 24px 14px 26px 16px;
+  box-shadow: 7px 9px 0 color-mix(in srgb, var(--main) 28%, transparent);
+}
+html[data-design="collage"] .card::before { content: none; }
+/* マスキングテープ風の装飾 */
+html[data-design="collage"] .card::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  margin-left: -48px;
+  background: color-mix(in srgb, var(--light) 55%, transparent);
+  rotate: -4deg;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 20%, transparent);
+}
+/* アンチグリッド：傾けと縦オフセットで整列を崩す（rotate / margin は
+   出現アニメーションの translate と独立に効く） */
+html[data-design="collage"] .card:nth-child(3n+1) { rotate: -1.1deg; }
+html[data-design="collage"] .card:nth-child(3n+2) { rotate: 0.9deg; }
+html[data-design="collage"] .card:nth-child(3n) { rotate: -0.4deg; }
+html[data-design="collage"] .card:nth-child(4n+2) { margin-top: 14px; }
+html[data-design="collage"] .card:hover,
+html[data-design="collage"] .card:focus-visible {
+  rotate: 0deg;
+  transform: translateY(-4px);
+  box-shadow: 10px 13px 0 color-mix(in srgb, var(--main) 32%, transparent);
+  border-color: color-mix(in srgb, var(--text) 85%, transparent);
+}
+html[data-design="collage"] .card-thumb { border-bottom: 2px solid color-mix(in srgb, var(--text) 72%, transparent); }
+html[data-design="collage"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="collage"] .badge {
+  rotate: -2deg;
+  border: 2px solid color-mix(in srgb, var(--text) 65%, transparent);
+}
+html[data-design="collage"] .detail-btn {
+  background: var(--main);
+  color: var(--on-main);
+  border: 2px solid color-mix(in srgb, var(--text) 72%, transparent);
+  border-radius: 12px 16px 11px 17px / 16px 11px 17px 12px;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--text) 55%, transparent);
+  rotate: -1deg;
+}
+html[data-design="collage"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 82%, var(--sub)); }
+html[data-design="collage"] .modal {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2.5px solid color-mix(in srgb, var(--text) 78%, transparent);
+  border-radius: 20px 26px 18px 28px / 26px 18px 28px 20px;
+  box-shadow: 12px 14px 0 color-mix(in srgb, var(--main) 30%, transparent);
+}
+html[data-design="collage"] .modal-close {
+  background: var(--surface-muted);
+  border: 2px solid color-mix(in srgb, var(--text) 65%, transparent);
+}
+html[data-design="collage"] .modal-repo {
+  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--text) 65%, transparent);
+}
+
+/* ============ テーマ3: クレイ（Claymorphism） ============ */
+html[data-design="clay"] {
+  --clay-face: color-mix(in srgb, var(--surface) 84%, var(--light));
+  --clay-shadow:
+    0 18px 32px color-mix(in srgb, var(--text) 15%, transparent),
+    inset 0 -10px 18px color-mix(in srgb, var(--text) 7%, transparent),
+    inset 0 10px 18px color-mix(in srgb, var(--surface) 85%, transparent);
+  --clay-shadow-sm:
+    0 10px 20px color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 -6px 12px color-mix(in srgb, var(--text) 6%, transparent),
+    inset 0 6px 12px color-mix(in srgb, var(--surface) 85%, transparent);
+}
+html[data-design="clay"] body::before {
+  background:
+    radial-gradient(55% 45% at 12% 8%, color-mix(in srgb, var(--light) 34%, transparent), transparent 70%),
+    radial-gradient(50% 42% at 88% 90%, color-mix(in srgb, var(--sub) 22%, transparent), transparent 70%);
+}
+html[data-design="clay"] .site-header {
+  background: var(--clay-face);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 16px 30px color-mix(in srgb, var(--text) 13%, transparent),
+    inset 0 -8px 16px color-mix(in srgb, var(--text) 5%, transparent);
+}
+html[data-design="clay"] .site-header::after { display: none; }
+html[data-design="clay"] .header-sub { color: var(--muted-strong); }
+html[data-design="clay"] .palette-button {
+  background: color-mix(in srgb, var(--surface) 88%, var(--light));
+  color: var(--text);
+  border: none;
+  border-radius: 999px;
+  box-shadow: var(--clay-shadow-sm);
+}
+html[data-design="clay"] .palette-button:hover { background: color-mix(in srgb, var(--surface) 76%, var(--light)); }
+html[data-design="clay"] .palette-button:focus-visible { outline-color: var(--main); }
+html[data-design="clay"] .palette-menu {
+  background: var(--clay-face);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 26px;
+  box-shadow: var(--clay-shadow);
+}
+html[data-design="clay"] .summary-item,
+html[data-design="clay"] .card {
+  background: var(--clay-face);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--surface) 55%, transparent);
+  box-shadow: var(--clay-shadow);
+}
+html[data-design="clay"] .summary-item { border-radius: 26px; }
+html[data-design="clay"] .summary-item::before,
+html[data-design="clay"] .card::before { content: none; }
+html[data-design="clay"] .card { border-radius: 32px; }
+html[data-design="clay"] .card:hover,
+html[data-design="clay"] .card:focus-visible {
+  transform: translateY(-4px) scale(1.01);
+  border-color: transparent;
+  box-shadow:
+    0 26px 44px color-mix(in srgb, var(--text) 19%, transparent),
+    inset 0 -10px 18px color-mix(in srgb, var(--text) 7%, transparent),
+    inset 0 10px 18px color-mix(in srgb, var(--surface) 85%, transparent);
+}
+html[data-design="clay"] .card-thumb { border-bottom: none; }
+html[data-design="clay"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="clay"] .controls input[type="search"],
+html[data-design="clay"] .controls select {
+  background: var(--clay-face);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--surface) 55%, transparent);
+  border-radius: 20px;
+  box-shadow: var(--clay-shadow-sm);
+}
+html[data-design="clay"] .badge {
+  border: none;
+  background: color-mix(in srgb, var(--surface-muted) 78%, var(--light));
+  box-shadow:
+    inset 0 -3px 6px color-mix(in srgb, var(--text) 7%, transparent),
+    inset 0 3px 6px color-mix(in srgb, var(--surface) 80%, transparent);
+}
+html[data-design="clay"] .detail-btn {
+  background: var(--main);
+  color: var(--on-main);
+  border: none;
+  border-radius: 999px;
+  box-shadow:
+    0 10px 20px color-mix(in srgb, var(--main) 35%, transparent),
+    inset 0 2px 4px color-mix(in srgb, var(--on-main) 35%, transparent),
+    inset 0 -4px 8px color-mix(in srgb, var(--text) 16%, transparent);
+}
+html[data-design="clay"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 88%, var(--sub)); }
+html[data-design="clay"] .modal {
+  background: var(--clay-face);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 34px;
+  box-shadow:
+    0 34px 64px color-mix(in srgb, var(--text) 24%, transparent),
+    inset 0 -12px 22px color-mix(in srgb, var(--text) 6%, transparent),
+    inset 0 12px 22px color-mix(in srgb, var(--surface) 85%, transparent);
+}
+html[data-design="clay"] .modal-close {
+  background: color-mix(in srgb, var(--surface) 88%, var(--light));
+  border: none;
+  box-shadow: var(--clay-shadow-sm);
+}
+html[data-design="clay"] .modal-repo {
+  background: color-mix(in srgb, var(--surface) 85%, var(--light));
+  border: none;
+}
+
+/* ============ テーマ4: ニューモーフィズム（Neumorphism 2.0） ============ */
+html[data-design="neumorphism"] {
+  --neu-bg: color-mix(in srgb, var(--surface-muted) 58%, var(--bg));
+  --neu-light-s: color-mix(in srgb, var(--surface) 68%, transparent);
+  --neu-dark-s: color-mix(in srgb, #000000 20%, transparent);
+  --neu-out: 9px 9px 18px var(--neu-dark-s), -9px -9px 18px var(--neu-light-s);
+  --neu-out-sm: 5px 5px 10px var(--neu-dark-s), -5px -5px 10px var(--neu-light-s);
+  --neu-in: inset 6px 6px 12px var(--neu-dark-s), inset -6px -6px 12px var(--neu-light-s);
+}
+html[data-design="neumorphism"] body { background: var(--neu-bg); }
+html[data-design="neumorphism"] body::before { background: none; }
+html[data-design="neumorphism"] .site-header {
+  background: var(--neu-bg);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 14px 26px var(--neu-dark-s);
+}
+html[data-design="neumorphism"] .site-header::after { display: none; }
+html[data-design="neumorphism"] .header-sub { color: var(--muted-strong); }
+html[data-design="neumorphism"] .palette-button {
+  background: var(--neu-bg);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+  border-radius: 14px;
+  box-shadow: var(--neu-out-sm);
+}
+html[data-design="neumorphism"] .palette-button:hover {
+  background: var(--neu-bg);
+  box-shadow: 7px 7px 14px var(--neu-dark-s), -7px -7px 14px var(--neu-light-s);
+}
+html[data-design="neumorphism"] .palette-button:focus-visible { outline-color: var(--main); }
+html[data-design="neumorphism"] .palette-menu {
+  background: var(--neu-bg);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+  border-radius: 20px;
+  box-shadow: var(--neu-out), 0 30px 50px color-mix(in srgb, #000000 18%, transparent);
+}
+html[data-design="neumorphism"] .summary-item,
+html[data-design="neumorphism"] .card {
+  background: var(--neu-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
+  border-radius: 22px;
+  box-shadow: var(--neu-out);
+}
+html[data-design="neumorphism"] .summary-item::before,
+html[data-design="neumorphism"] .card::before { content: none; }
+html[data-design="neumorphism"] .summary-num { color: var(--text); }
+html[data-design="neumorphism"] .card:hover,
+html[data-design="neumorphism"] .card:focus-visible {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: 13px 13px 26px var(--neu-dark-s), -13px -13px 26px var(--neu-light-s);
+}
+html[data-design="neumorphism"] .card-thumb { border-bottom: 1px solid color-mix(in srgb, var(--text) 6%, transparent); }
+html[data-design="neumorphism"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="neumorphism"] .controls input[type="search"],
+html[data-design="neumorphism"] .controls select {
+  background: var(--neu-bg);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
+  border-radius: 16px;
+  box-shadow: var(--neu-in);
+}
+html[data-design="neumorphism"] .badge {
+  border: none;
+  background: var(--neu-bg);
+  box-shadow: 3px 3px 7px var(--neu-dark-s), -3px -3px 7px var(--neu-light-s);
+}
+html[data-design="neumorphism"] .detail-btn {
+  background: var(--neu-bg);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+  border-radius: 999px;
+  box-shadow: var(--neu-out-sm);
+  color: color-mix(in srgb, var(--sub) 50%, var(--text));
+}
+html[data-design="neumorphism"] .detail-btn:hover { background: var(--neu-bg); }
+html[data-design="neumorphism"] .detail-btn:active { box-shadow: var(--neu-in); }
+html[data-design="neumorphism"] .modal {
+  background: var(--neu-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+  border-radius: 24px;
+  box-shadow:
+    18px 18px 38px var(--neu-dark-s),
+    -18px -18px 38px var(--neu-light-s),
+    0 44px 84px color-mix(in srgb, #000000 26%, transparent);
+}
+html[data-design="neumorphism"] .modal-close {
+  background: var(--neu-bg);
+  border: none;
+  box-shadow: var(--neu-out-sm);
+}
+html[data-design="neumorphism"] .modal-repo {
+  background: var(--neu-bg);
+  border: none;
+  box-shadow: var(--neu-out-sm);
+}
+
+/* ============ テーマ5: ビッグタイポ（Big Bold Typography） ============ */
+html[data-design="big-type"] body::before {
+  background:
+    radial-gradient(52% 42% at 92% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    radial-gradient(46% 40% at 0% 96%, color-mix(in srgb, var(--sub) 18%, transparent), transparent 70%);
+}
+html[data-design="big-type"] .site-header {
+  background: var(--main);
+  color: var(--on-main);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 6px 0 var(--accent);
+}
+html[data-design="big-type"] .site-header::after { display: none; }
+html[data-design="big-type"] .header-inner h1 {
+  font-size: clamp(2.6rem, 10vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+html[data-design="big-type"] .header-sub { font-size: 1.12rem; font-weight: 700; }
+html[data-design="big-type"] .summary { gap: 22px; }
+html[data-design="big-type"] .summary-item {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-bottom: 7px solid var(--accent);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 6px 10px;
+}
+html[data-design="big-type"] .summary-item::before { content: none; }
+html[data-design="big-type"] .summary-num {
+  font-size: clamp(2.7rem, 8vw, 4.3rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text);
+}
+html[data-design="big-type"] .summary-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+html[data-design="big-type"] .card {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 2px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lift);
+}
+html[data-design="big-type"] .card::before { content: none; }
+html[data-design="big-type"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="big-type"] .card-name { font-size: 1.45rem; font-weight: 900; }
+html[data-design="big-type"] .card-summary { font-size: 1rem; }
+html[data-design="big-type"] .badge { font-weight: 900; padding: 4px 12px; }
+html[data-design="big-type"] .controls input[type="search"],
+html[data-design="big-type"] .controls select {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 10px;
+  box-shadow: none;
+  font-weight: 700;
+}
+html[data-design="big-type"] .detail-btn {
+  background: var(--main);
+  color: var(--on-main);
+  border: none;
+  padding: 9px 22px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+html[data-design="big-type"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 85%, var(--sub)); }
+html[data-design="big-type"] .modal { border-radius: 16px; }
+html[data-design="big-type"] .modal-title { font-size: 2rem; font-weight: 900; }
+html[data-design="big-type"] footer { font-weight: 700; }
+
+/* ============ テーマ6: レトロフューチャー（Y2K／Vaporwave＋ポップレトロ） ============ */
+html[data-design="retro-future"] body::before {
+  background:
+    radial-gradient(65% 42% at 50% 0%, color-mix(in srgb, var(--sub) 24%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--sub) 26%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent) 1px, transparent 1px);
+  background-size: auto, 42px 42px, 42px 42px;
+}
+html[data-design="retro-future"] .site-header {
+  background: color-mix(in srgb, var(--main) 76%, var(--text));
+  color: var(--on-main);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--sub) 45%, transparent),
+    0 18px 40px color-mix(in srgb, var(--text) 30%, transparent);
+}
+html[data-design="retro-future"] .site-header::after { box-shadow: 0 0 12px var(--sub); }
+/* クローム感のあるグラデーションタイトル */
+html[data-design="retro-future"] .header-inner h1 {
+  background: linear-gradient(180deg, var(--on-main) 0%, var(--sub) 55%, var(--accent) 82%, var(--light) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--sub) 45%, transparent));
+  letter-spacing: 0.06em;
+}
+html[data-design="retro-future"] .summary-item,
+html[data-design="retro-future"] .card,
+html[data-design="retro-future"] .palette-menu {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--sub) 60%, transparent);
+  border-radius: 12px;
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--sub) 26%, transparent),
+    0 16px 32px color-mix(in srgb, var(--text) 18%, transparent);
+  color: var(--text);
+}
+html[data-design="retro-future"] .summary-item::before,
+html[data-design="retro-future"] .card::before { content: none; }
+html[data-design="retro-future"] .summary-num {
+  font-family: "Courier New", ui-monospace, monospace;
+  color: color-mix(in srgb, var(--sub) 58%, var(--text));
+  text-shadow: 0 0 10px color-mix(in srgb, var(--sub) 45%, transparent);
+}
+html[data-design="retro-future"] .card:hover,
+html[data-design="retro-future"] .card:focus-visible {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--sub) 40%, transparent),
+    0 22px 40px color-mix(in srgb, var(--text) 22%, transparent);
+}
+html[data-design="retro-future"] .card-thumb {
+  border-bottom: 1px solid color-mix(in srgb, var(--sub) 55%, transparent);
+  filter: saturate(1.18);
+}
+html[data-design="retro-future"] .card-body {
+  background: color-mix(in srgb, var(--surface) 52%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: none;
+}
+html[data-design="retro-future"] .badge {
+  background: transparent;
+  border: 1px solid var(--sub);
+  color: color-mix(in srgb, var(--sub) 55%, var(--text));
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--sub) 32%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--sub) 16%, transparent);
+}
+html[data-design="retro-future"] .controls input[type="search"],
+html[data-design="retro-future"] .controls select {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--text);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--sub) 50%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--sub) 18%, transparent);
+}
+html[data-design="retro-future"] .card-lang {
+  font-family: "Courier New", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+html[data-design="retro-future"] .detail-btn {
+  background: transparent;
+  border: 1.5px solid var(--sub);
+  color: color-mix(in srgb, var(--sub) 55%, var(--text));
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--sub) 30%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--sub) 14%, transparent);
+}
+html[data-design="retro-future"] .detail-btn:hover { background: color-mix(in srgb, var(--sub) 16%, transparent); }
+html[data-design="retro-future"] .modal {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--sub) 65%, transparent);
+  border-radius: 14px;
+  box-shadow:
+    0 0 34px color-mix(in srgb, var(--sub) 35%, transparent),
+    0 44px 84px color-mix(in srgb, var(--text) 34%, transparent);
+}
+html[data-design="retro-future"] .modal-close {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sub) 55%, transparent);
+}
+html[data-design="retro-future"] .modal-repo {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--sub) 55%, transparent);
+}
+
+/* ============ テーマ7: ネオブルータリズム ============ */
+html[data-design="neo-brutalism"] {
+  --nb-border: 2.5px solid var(--text);
+  --nb-shadow: 7px 7px 0 var(--text);
+}
+html[data-design="neo-brutalism"] body::before {
+  background: radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1.6px, transparent 1.7px);
+  background-size: 18px 18px;
+}
+html[data-design="neo-brutalism"] .site-header {
+  background: var(--main);
+  color: var(--on-main);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 3px solid var(--text);
+  box-shadow: 0 5px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .site-header::after { display: none; }
+html[data-design="neo-brutalism"] .palette-button {
+  background: var(--surface);
+  color: var(--text);
+  border: var(--nb-border);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .palette-button:hover { background: var(--light); }
+html[data-design="neo-brutalism"] .palette-button:focus-visible { outline-color: var(--on-main); }
+html[data-design="neo-brutalism"] .palette-menu {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: var(--nb-border);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .palette-item:hover,
+html[data-design="neo-brutalism"] .palette-item:focus-visible,
+html[data-design="neo-brutalism"] .palette-item.is-selected {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+html[data-design="neo-brutalism"] .summary-item {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: var(--nb-border);
+  border-top: 9px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: var(--nb-shadow);
+}
+html[data-design="neo-brutalism"] .summary-item::before,
+html[data-design="neo-brutalism"] .card::before { content: none; }
+html[data-design="neo-brutalism"] .summary-num { font-weight: 900; color: var(--text); }
+html[data-design="neo-brutalism"] .card {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: var(--nb-border);
+  border-radius: 12px;
+  box-shadow: 8px 8px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .card:hover,
+html[data-design="neo-brutalism"] .card:focus-visible {
+  transform: translate(-2px, -2px);
+  border-color: var(--text);
+  box-shadow: 12px 12px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .card:active {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .card-thumb { border-bottom: var(--nb-border); }
+html[data-design="neo-brutalism"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="neo-brutalism"] .card-name { font-weight: 900; }
+html[data-design="neo-brutalism"] .badge { border: 2px solid var(--text); border-radius: 8px; }
+html[data-design="neo-brutalism"] .controls input[type="search"],
+html[data-design="neo-brutalism"] .controls select {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: var(--nb-border);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--text) 85%, transparent);
+  font-weight: 600;
+}
+html[data-design="neo-brutalism"] .detail-btn {
+  background: var(--main);
+  color: var(--on-main);
+  border: var(--nb-border);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 85%, var(--sub)); }
+html[data-design="neo-brutalism"] .modal {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 3px solid var(--text);
+  border-radius: 16px;
+  box-shadow: 12px 12px 0 var(--text);
+}
+html[data-design="neo-brutalism"] .modal-close {
+  background: var(--surface-muted);
+  border: 2px solid var(--text);
+}
+html[data-design="neo-brutalism"] .modal-repo {
+  background: var(--surface);
+  border: var(--nb-border);
+}
+
+/* ============ テーマ8: ボーダー可視化（設計図／編集デザイン風） ============ */
+html[data-design="visible-borders"] body::before {
+  background:
+    linear-gradient(color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+html[data-design="visible-borders"] .site-header {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 2.5px solid var(--text);
+  box-shadow: none;
+}
+html[data-design="visible-borders"] .site-header::after { display: none; }
+html[data-design="visible-borders"] .header-sub { color: var(--muted-strong); letter-spacing: 0.05em; }
+html[data-design="visible-borders"] .palette-button {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  box-shadow: none;
+}
+html[data-design="visible-borders"] .palette-button:hover { background: var(--surface-muted); }
+html[data-design="visible-borders"] .palette-button:focus-visible { outline-color: var(--text); }
+html[data-design="visible-borders"] .palette-menu {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--text);
+  border-radius: 6px;
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--text) 14%, transparent);
+}
+html[data-design="visible-borders"] .summary-item {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  box-shadow: none;
+}
+html[data-design="visible-borders"] .summary-item::before,
+html[data-design="visible-borders"] .card::before { content: none; }
+html[data-design="visible-borders"] .summary-num { color: var(--text); }
+html[data-design="visible-borders"] .card {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--text);
+  border-radius: 6px;
+  box-shadow: none;
+}
+html[data-design="visible-borders"] .card:hover,
+html[data-design="visible-borders"] .card:focus-visible {
+  transform: none;
+  background: color-mix(in srgb, var(--surface) 88%, var(--surface-muted));
+  border-color: var(--text);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--text) 85%, transparent);
+}
+html[data-design="visible-borders"] .card-thumb { border-bottom: 2px solid var(--text); }
+html[data-design="visible-borders"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="visible-borders"] .badge {
+  background: transparent;
+  border: 1.5px solid var(--text);
+  color: var(--text);
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+html[data-design="visible-borders"] .controls input[type="search"],
+html[data-design="visible-borders"] .controls select {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  box-shadow: none;
+}
+html[data-design="visible-borders"] .detail-btn {
+  background: var(--text);
+  color: var(--bg);
+  border: 2px solid var(--text);
+  border-radius: 4px;
+}
+html[data-design="visible-borders"] .detail-btn:hover { background: color-mix(in srgb, var(--text) 85%, var(--sub)); }
+html[data-design="visible-borders"] .modal {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2.5px solid var(--text);
+  border-radius: 8px;
+  box-shadow: 0 30px 60px color-mix(in srgb, var(--text) 25%, transparent);
+}
+html[data-design="visible-borders"] .modal-close {
+  background: var(--surface);
+  border: 2px solid var(--text);
+  border-radius: 4px;
+}
+html[data-design="visible-borders"] .modal-repo {
+  background: var(--surface);
+  border: 2px solid var(--text);
+  border-radius: 4px;
+}
+html[data-design="visible-borders"] footer { border-top: 2px solid color-mix(in srgb, var(--text) 55%, transparent); }
+
+/* ============ テーマ9: マテリアル（Material Design 風） ============ */
+html[data-design="material"] body::before { background: none; }
+html[data-design="material"] .site-header {
+  background: var(--main);
+  color: var(--on-main);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--text) 26%, transparent);
+}
+html[data-design="material"] .site-header::after { display: none; }
+html[data-design="material"] .palette-button { border: none; border-radius: 8px; box-shadow: none; }
+html[data-design="material"] .palette-menu {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 12px;
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--text) 18%, transparent),
+    0 24px 48px color-mix(in srgb, var(--text) 14%, transparent);
+}
+html[data-design="material"] .summary-item {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 12px;
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--text) 14%, transparent),
+    0 6px 14px color-mix(in srgb, var(--text) 10%, transparent);
+}
+html[data-design="material"] .summary-item::before,
+html[data-design="material"] .card::before { content: none; }
+html[data-design="material"] .summary-num { color: var(--main); }
+html[data-design="material"] .card {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 16px;
+  box-shadow:
+    0 2px 5px color-mix(in srgb, var(--text) 13%, transparent),
+    0 10px 22px color-mix(in srgb, var(--text) 10%, transparent);
+}
+html[data-design="material"] .card:hover,
+html[data-design="material"] .card:focus-visible {
+  transform: translateY(-4px);
+  border-color: transparent;
+  box-shadow:
+    0 6px 12px color-mix(in srgb, var(--text) 14%, transparent),
+    0 20px 36px color-mix(in srgb, var(--text) 14%, transparent);
+}
+html[data-design="material"] .card-thumb { border-bottom: 1px solid var(--border); }
+html[data-design="material"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="material"] .controls input[type="search"],
+html[data-design="material"] .controls select {
+  background: var(--surface-muted);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-bottom: 2px solid var(--border);
+  border-radius: 10px 10px 0 0;
+  box-shadow: none;
+}
+html[data-design="material"] .controls input:focus,
+html[data-design="material"] .controls select:focus {
+  border-bottom-color: var(--main);
+  outline: none;
+}
+html[data-design="material"] .badge { border: none; border-radius: 6px; letter-spacing: 0.03em; }
+html[data-design="material"] .detail-btn {
+  background: var(--main);
+  color: var(--on-main);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 20px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--main) 35%, transparent);
+}
+html[data-design="material"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 88%, var(--sub)); }
+html[data-design="material"] .modal {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 24px 48px color-mix(in srgb, var(--text) 28%, transparent);
+}
+html[data-design="material"] .modal-close { background: var(--surface-muted); border: none; }
+html[data-design="material"] .modal-repo { background: var(--surface); border: 1px solid var(--border); }
+
+/* ============ テーマ10: フラット ============ */
+html[data-design="flat"] body::before { background: none; }
+html[data-design="flat"] .site-header {
+  background: var(--main);
+  color: var(--on-main);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="flat"] .site-header::after { height: 6px; opacity: 1; }
+html[data-design="flat"] .palette-button {
+  background: transparent;
+  border: 2px solid color-mix(in srgb, var(--on-main) 70%, transparent);
+  border-radius: 999px;
+  box-shadow: none;
+}
+html[data-design="flat"] .palette-button:hover { background: color-mix(in srgb, var(--on-main) 14%, transparent); }
+html[data-design="flat"] .palette-menu {
+  background: var(--surface);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  box-shadow: none;
+}
+html[data-design="flat"] .summary-item {
+  background: var(--surface-muted);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 14px;
+  box-shadow: none;
+}
+html[data-design="flat"] .summary-item::before,
+html[data-design="flat"] .card::before { content: none; }
+html[data-design="flat"] .summary-num { color: var(--main); }
+html[data-design="flat"] .card {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 18px;
+  box-shadow: none;
+}
+html[data-design="flat"] .card:hover,
+html[data-design="flat"] .card:focus-visible {
+  transform: none;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 3px var(--sub);
+}
+html[data-design="flat"] .card-thumb { border-bottom: none; }
+html[data-design="flat"] .card-body {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-design="flat"] .badge { border: none; }
+html[data-design="flat"] .controls input[type="search"],
+html[data-design="flat"] .controls select {
+  background: var(--surface-muted);
+  color: var(--text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html[data-design="flat"] .detail-btn {
+  background: var(--main);
+  color: var(--on-main);
+  border: none;
+  border-radius: 999px;
+}
+html[data-design="flat"] .detail-btn:hover { background: color-mix(in srgb, var(--main) 85%, var(--sub)); }
+html[data-design="flat"] .modal-overlay {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-design="flat"] .modal {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 18px;
+  box-shadow: none;
+}
+html[data-design="flat"] .modal-close { background: var(--surface-muted); border: none; }
+html[data-design="flat"] .modal-repo { background: var(--surface-muted); border: none; }
