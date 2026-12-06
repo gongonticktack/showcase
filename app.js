@@ -296,9 +296,9 @@ function shouldRandomize() {
 // デザイン（UIテーマ）。パレットとは独立したランダム軸で、
 // <html data-design="..."> を切り替えて styles.css のテーマ別ブロックが効く。
 const DESIGNS = [
-  { id: "liquid-glass", name: "リキッドグラス" },
+  { id: "liquid-glass", name: "グラスモーフィズム" },
   { id: "collage", name: "コラージュ" },
-  { id: "clay", name: "クレイ" },
+  { id: "clay", name: "クレイモーフィズム" },
   { id: "neumorphism", name: "ニューモーフィズム" },
   { id: "big-type", name: "ビッグタイポ" },
   { id: "retro-future", name: "レトロフューチャー" },
